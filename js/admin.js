@@ -70,7 +70,7 @@ document.addEventListener('DOMContentLoaded', () => {
           adminGateOverlay.classList.add('unlocked');
           adminGateOverlay.style.display = 'none';
         }
-        showToast('Acceso autorizado. ¡Bienvenido, Administrador!');
+        showToast('Acceso autorizado. Bienvenido al panel VELVE.');
       } else {
         if (adminGateError) {
           adminGateError.textContent = res.message || 'Usuario o contraseña incorrectos.';
@@ -512,13 +512,13 @@ document.addEventListener('DOMContentLoaded', () => {
               </p>
               <div style="display: inline-flex; flex-wrap: wrap; gap: 0.65rem; justify-content: center;">
                 <button type="button" class="admin-btn admin-btn-primary btn-empty-start-wizard">
-                  + Crear Primera Prenda (Paso a Paso con Variaciones)
+                  + Crear primera prenda
                 </button>
-                <button type="button" class="admin-btn admin-btn-secondary btn-empty-start-photobatch" style="border-color: var(--accent-wine); color: var(--accent-wine); background: #FFFFFF;">
-                  📸 Subir Lote de Fotos (Foto por Foto desde PC)
+                <button type="button" class="admin-btn admin-btn-secondary btn-empty-start-photobatch" style="background: #FFFFFF;">
+                  Subir lote de fotos
                 </button>
                 <button type="button" class="admin-btn admin-btn-secondary btn-empty-start-bulk" style="background: #FFFFFF;">
-                  📥 Carga Masiva (Plantilla CSV / Excel / JSON)
+                  Importar CSV / JSON
                 </button>
               </div>
             </td>
@@ -561,15 +561,22 @@ document.addEventListener('DOMContentLoaded', () => {
       const sizeInfo = (window.VelveStore && window.VelveStore.getProductSizesInfo)
         ? window.VelveStore.getProductSizesInfo(p)
         : { summaryText: 'Talla Única (S a L)' };
+      const totalPhotos = colors.reduce((sum, c) => {
+        const imgs = window.VelveStore.getColorImages ? window.VelveStore.getColorImages(c, p.imagePrimary) : [c.image || p.imagePrimary];
+        return sum + imgs.length;
+      }, 0);
 
       // Inline color preview swatches (first 4)
-      const previewPills = colors.slice(0, 4).map(c => `
-        <span title="${c.name}: ${c.stock ?? 15} uds" style="display: inline-flex; align-items: center; gap: 0.3rem; background: #FFFFFF; border: 1px solid var(--border-subtle); padding: 0.18rem 0.45rem; border-radius: 12px; font-size: 0.7rem;">
+      const previewPills = colors.slice(0, 4).map(c => {
+        const cImgs = window.VelveStore.getColorImages ? window.VelveStore.getColorImages(c, p.imagePrimary) : [c.image || p.imagePrimary];
+        return `
+        <span title="${c.name}: ${c.stock ?? 15} uds · ${cImgs.length} foto(s)" style="display: inline-flex; align-items: center; gap: 0.3rem; background: #FFFFFF; border: 1px solid var(--border-subtle); padding: 0.18rem 0.48rem; border-radius: 6px; font-size: 0.72rem;">
           <span style="width: 9px; height: 9px; border-radius: 50%; ${c.style ? `background: ${c.style}` : `background-color: ${c.hex || '#ddd'}`}; border: 1px solid rgba(0,0,0,0.18); display: inline-block;"></span>
-          <span style="color: var(--admin-text-secondary); max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${c.name}:</span>
-          <strong data-pill-stock="${p.id}-${c.name}" style="color: var(--admin-text-primary); font-size: 0.72rem;">${c.stock ?? 15}</strong>
+          <span style="color: var(--admin-text-secondary); max-width: 80px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${c.name}</span>
+          <strong data-pill-stock="${p.id}-${c.name}" class="tabular-num" style="color: var(--admin-text-primary); font-size: 0.72rem;">${c.stock ?? 15}</strong>
         </span>
-      `).join('');
+      `;
+      }).join('');
       const moreColorsTag = colors.length > 4 ? `<span style="font-size: 0.68rem; color: var(--admin-text-muted); font-weight: 600;">+${colors.length - 4} más</span>` : '';
 
       // Main product row
@@ -578,15 +585,15 @@ document.addEventListener('DOMContentLoaded', () => {
           <td>
             <div class="product-row-meta">
               <div style="position: relative;">
-                <img src="${p.imagePrimary}" alt="${p.name}" class="product-table-thumb" id="thumb-main-${p.id}" style="cursor: pointer;" title="Haz clic para cambiar fotos y logo">
+                <img src="${p.imagePrimary}" alt="${p.name}" class="product-table-thumb" id="thumb-main-${p.id}" style="cursor: pointer;" title="Clic para gestionar galería y fotos">
               </div>
               <div>
-                <strong style="color: var(--admin-text-primary); font-size: 0.9rem;">${p.name}</strong>
+                <strong style="color: var(--admin-text-primary); font-size: 0.9rem; font-weight: 600;">${p.name}</strong>
                 ${badgeTag}
-                <div style="font-size: 0.72rem; color: var(--admin-text-muted); margin-top: 2px;">
-                  Ref: <span style="font-family: monospace;">${p.id}</span> &bull; 
-                  <span style="color: var(--accent-wine); font-weight: 600;">${colors.length} colores</span> &bull;
-                  <span style="color: var(--accent-espresso); font-weight: 600;">📏 ${sizeInfo.summaryText}</span>
+                <div style="font-size: 0.73rem; color: var(--admin-text-muted); margin-top: 3px;">
+                  Ref: <span class="mono-tag">${p.id}</span> &bull;
+                  <span style="color: var(--admin-text-secondary); font-weight: 500;">${colors.length} color${colors.length === 1 ? '' : 'es'} &middot; ${totalPhotos} foto${totalPhotos === 1 ? '' : 's'}</span> &bull;
+                  <span style="color: var(--admin-text-secondary);">${sizeInfo.summaryText}</span>
                 </div>
               </div>
             </div>
@@ -595,8 +602,8 @@ document.addEventListener('DOMContentLoaded', () => {
             <span style="font-size: 0.8rem; font-weight: 500;">${p.category}</span>
           </td>
           <td>
-            <div style="font-weight: 600; color: var(--accent-wine);">${formatMoney(p.price)}</div>
-            ${p.oldPrice ? `<span style="font-size: 0.72rem; text-decoration: line-through; color: var(--admin-text-muted);">${formatMoney(p.oldPrice)}</span>` : ''}
+            <div class="tabular-num" style="font-weight: 600; color: var(--admin-text-primary);">${formatMoney(p.price)}</div>
+            ${p.oldPrice ? `<span class="tabular-num" style="font-size: 0.72rem; text-decoration: line-through; color: var(--admin-text-muted);">${formatMoney(p.oldPrice)}</span>` : ''}
           </td>
           <td>
             <div style="display: flex; flex-direction: column; gap: 0.35rem;">
@@ -606,29 +613,30 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
               <div>
                 <button type="button" class="btn-toggle-colors ${isExpanded ? 'active' : ''}" data-id="${p.id}" id="toggle-btn-${p.id}" aria-expanded="${isExpanded}">
-                  <span>🎨 Control por Colores (${colors.length})</span>
+                  <span>Colores y fotos (${colors.length})</span>
                   <span class="arrow-indicator">${isExpanded ? '▴' : '▾'}</span>
                 </button>
               </div>
             </div>
           </td>
           <td>
-            <div style="display: flex; flex-direction: column; gap: 0.2rem;">
+            <div style="display: flex; flex-direction: column; gap: 0.25rem;">
               <div id="status-badge-${p.id}">${statusBadge}</div>
-              <div style="font-size: 0.75rem; color: var(--admin-text-secondary);">
+              <div class="tabular-num" style="font-size: 0.75rem; color: var(--admin-text-secondary);">
                 Total: <strong id="total-badge-${p.id}">${totalStock}</strong> uds
               </div>
             </div>
           </td>
           <td style="text-align: right;">
             <div style="display: inline-flex; gap: 0.4rem; align-items: center;">
-              <button class="admin-btn admin-btn-secondary btn-open-photo-mgr" data-id="${p.id}" style="padding: 0.4rem 0.7rem; font-size: 0.72rem; background: #F8F5F2; border-color: rgba(91, 44, 56, 0.25); color: var(--accent-wine); font-weight: 600;" title="Reemplazar imágenes con tus fotos oficiales y logo">
-                📷 Fotos & Logo
+              <button class="admin-btn admin-btn-secondary btn-open-photo-mgr" data-id="${p.id}" style="padding: 0.4rem 0.72rem; font-size: 0.74rem;" title="Gestionar galería de fotos por color">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+                <span>Fotos (${totalPhotos})</span>
               </button>
-              <button class="admin-btn admin-btn-secondary btn-edit-product" data-id="${p.id}" style="padding: 0.4rem 0.65rem; font-size: 0.72rem;" title="Editar información general">
+              <button class="admin-btn admin-btn-secondary btn-edit-product" data-id="${p.id}" style="padding: 0.4rem 0.68rem; font-size: 0.74rem;" title="Editar información general y variaciones">
                 Editar
               </button>
-              <button class="admin-btn admin-btn-danger btn-delete-product" data-id="${p.id}" style="padding: 0.4rem 0.55rem; font-size: 0.72rem;" title="Eliminar referencia">
+              <button class="admin-btn admin-btn-danger btn-delete-product" data-id="${p.id}" style="padding: 0.4rem 0.55rem; font-size: 0.76rem;" title="Eliminar referencia">
                 &times;
               </button>
             </div>
@@ -641,42 +649,65 @@ document.addEventListener('DOMContentLoaded', () => {
             <div class="color-breakdown-panel">
               <div class="color-panel-header">
                 <div class="color-panel-title">
-                  <span>🎨 Desglose de Inventario y Fotos por Color — <strong>${p.name}</strong></span>
-                  <span style="font-size: 0.75rem; color: var(--admin-text-secondary); font-weight: normal; margin-left: 0.5rem;">
-                    (Inventario total: <strong id="subtotal-${p.id}">${totalStock}</strong> unidades distribuidas en ${colors.length} tonalidades)
+                  <span>Desglose por color y galería — <strong>${p.name}</strong></span>
+                  <span class="tabular-num" style="font-size: 0.75rem; color: var(--admin-text-secondary); font-weight: 400; margin-left: 0.4rem;">
+                    (<strong id="subtotal-${p.id}">${totalStock}</strong> uds en ${colors.length} tonalidad${colors.length === 1 ? '' : 'es'})
                   </span>
                 </div>
-                <button class="admin-btn admin-btn-secondary btn-open-photo-mgr" data-id="${p.id}" style="font-size: 0.72rem; padding: 0.35rem 0.75rem; background: #FFFFFF;">
-                  📷 Modificar Fotos & Logo (Colección)
+                <button class="admin-btn admin-btn-secondary btn-open-photo-mgr" data-id="${p.id}" style="font-size: 0.74rem; padding: 0.38rem 0.75rem; background: #FFFFFF;">
+                  Gestionar galería completa
                 </button>
               </div>
 
               <div class="color-cards-grid">
-                ${colors.map(c => `
+                ${colors.map(c => {
+                  const cImgs = window.VelveStore.getColorImages ? window.VelveStore.getColorImages(c, p.imagePrimary) : [c.image || p.imagePrimary];
+                  const safeDomId = c.name.replace(/[^a-zA-Z0-9]/g, '_');
+                  const extraThumbsHtml = cImgs.length > 1 ? `
+                    <div class="color-card-mini-strip" title="${cImgs.length} fotos en este color">
+                      ${cImgs.slice(0, 4).map((imgUrl, idx) => `
+                        <img src="${imgUrl}" alt="${c.name} ${idx + 1}" class="color-mini-thumb ${idx === 0 ? 'is-cover' : ''}">
+                      `).join('')}
+                      ${cImgs.length > 4 ? `<span class="color-mini-more">+${cImgs.length - 4}</span>` : ''}
+                    </div>
+                  ` : '';
+                  return `
                   <div class="color-inventory-card" data-prod-id="${p.id}" data-color="${c.name}">
-                    <div class="color-card-header">
-                      <span class="color-swatch-dot" style="${c.style ? `background: ${c.style}` : `background-color: ${c.hex || '#ddd'}`};"></span>
-                      <span class="color-card-title" title="${c.name}">${c.name}</span>
+                    <div class="color-card-header" style="justify-content: space-between;">
+                      <div style="display: flex; align-items: center; gap: 0.45rem; min-width: 0;">
+                        <span class="color-swatch-dot" style="${c.style ? `background: ${c.style}` : `background-color: ${c.hex || '#ddd'}`};"></span>
+                        <span class="color-card-title" title="${c.name}">${c.name}</span>
+                      </div>
+                      <span class="mono-count-pill">${cImgs.length} foto${cImgs.length === 1 ? '' : 's'}</span>
                     </div>
 
-                    <div class="color-card-photo-box btn-card-change-photo" data-id="${p.id}" data-color="${c.name}" title="Clic para cambiar la foto de este color con tu logo">
-                      <img src="${c.image || p.imagePrimary}" alt="${c.name}" class="color-card-img" id="card-img-${p.id}-${c.name.replace(/[^a-zA-Z0-9]/g, '_')}">
+                    <div class="color-card-photo-box btn-card-change-photo" data-id="${p.id}" data-color="${c.name}" title="Clic para abrir la galería de este color">
+                      <img src="${cImgs[0] || p.imagePrimary}" alt="${c.name}" class="color-card-img" id="card-img-${p.id}-${safeDomId}">
                       <div class="color-card-photo-overlay">
-                        <span class="btn-overlay-action">📷 Cambiar Foto</span>
-                        <span style="font-size: 0.65rem; color: #FFFFFF; margin-top: 2px;">Subir con tu logo</span>
+                        <span class="btn-overlay-action">Abrir galería (${cImgs.length})</span>
                       </div>
                     </div>
 
+                    ${extraThumbsHtml}
+
+                    <div class="color-card-quick-actions">
+                      <label class="file-upload-btn color-card-add-photos-label" title="Agrega una o varias fotos nuevas a este color sin borrar las actuales">
+                        <span>+ Agregar fotos</span>
+                        <input type="file" accept="image/*" multiple class="input-card-add-photos" data-id="${p.id}" data-color="${c.name}" style="display: none;">
+                      </label>
+                    </div>
+
                     <div class="color-card-stock-row">
-                      <span style="font-size: 0.72rem; color: var(--admin-text-secondary); font-weight: 600;">Stock:</span>
-                      <div style="display: flex; align-items: center; gap: 3px;">
+                      <span style="font-size: 0.72rem; color: var(--admin-text-secondary); font-weight: 500;">Stock</span>
+                      <div style="display: flex; align-items: center; gap: 4px;">
                         <button type="button" class="color-stock-stepper-btn btn-cstock-dec" data-id="${p.id}" data-color="${c.name}">−</button>
-                        <input type="number" min="0" class="color-stock-input input-cstock" data-id="${p.id}" data-color="${c.name}" value="${c.stock ?? 15}">
+                        <input type="number" min="0" class="color-stock-input input-cstock tabular-num" data-id="${p.id}" data-color="${c.name}" value="${c.stock ?? 15}">
                         <button type="button" class="color-stock-stepper-btn btn-cstock-inc" data-id="${p.id}" data-color="${c.name}">+</button>
                       </div>
                     </div>
                   </div>
-                `).join('')}
+                `;
+                }).join('')}
               </div>
             </div>
           </td>
@@ -766,6 +797,40 @@ document.addEventListener('DOMContentLoaded', () => {
         const pId = box.getAttribute('data-id');
         const colorName = box.getAttribute('data-color');
         openPhotoManagerModal(pId, colorName);
+      });
+    });
+
+    // Direct multi-photo append inside existing inventory accordion card
+    catalogTableBody.querySelectorAll('.input-card-add-photos').forEach(inp => {
+      inp.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const pId = inp.getAttribute('data-id');
+        const colorName = inp.getAttribute('data-color');
+        const label = inp.closest('label');
+        const labelSpan = label ? label.querySelector('span') : null;
+        if (labelSpan) labelSpan.textContent = `Subiendo (${files.length})...`;
+
+        const uploadedUrls = [];
+        for (let i = 0; i < files.length; i++) {
+          try {
+            const url = await processImageFile(files[i]);
+            if (url) uploadedUrls.push(url);
+          } catch (err) {
+            console.error('Error al subir foto adicional:', err);
+          }
+        }
+
+        inp.value = '';
+        if (uploadedUrls.length > 0 && window.VelveStore.addColorImages) {
+          window.VelveStore.addColorImages(pId, colorName, uploadedUrls);
+          openColorAccordions.add(pId);
+          renderCatalogTable();
+          showToast(`${uploadedUrls.length} foto(s) agregada(s) a "${colorName}" y sincronizadas en la nube.`);
+        } else {
+          if (labelSpan) labelSpan.textContent = '+ Agregar fotos';
+          showToast('No se pudieron cargar las imágenes seleccionadas.');
+        }
       });
     });
 
@@ -1027,52 +1092,90 @@ document.addEventListener('DOMContentLoaded', () => {
   }
   initOfficialTonePresets();
 
+  const PLACEHOLDER_IMG = 'assets/images/velve_capsule_trio.jpg';
+
+  function getVariantImages(v) {
+    if (window.VelveStore && window.VelveStore.getColorImages) {
+      return window.VelveStore.getColorImages(v, prodImgPrimary?.value || PLACEHOLDER_IMG);
+    }
+    if (Array.isArray(v?.images) && v.images.length) return v.images.slice();
+    return [v?.image || prodImgPrimary?.value || PLACEHOLDER_IMG];
+  }
+
   function renderDraftVariants() {
     if (!prodVariantsList) return;
     if (draftVariants.length === 0) {
+      const defImg = prodImgPrimary?.value || PLACEHOLDER_IMG;
       draftVariants = [{
         name: 'Obsidian Velvet',
         hex: '#161514',
-        image: prodImgPrimary?.value || 'assets/images/velve_capsule_trio.jpg',
+        image: defImg,
+        images: [defImg],
         stock: 15
       }];
     }
 
-    prodVariantsList.innerHTML = draftVariants.map((v, idx) => `
+    prodVariantsList.innerHTML = draftVariants.map((v, idx) => {
+      const imgs = getVariantImages(v);
+      v.images = imgs;
+      v.image = imgs[0] || prodImgPrimary?.value || PLACEHOLDER_IMG;
+
+      const thumbsHtml = imgs.map((imgUrl, imgIdx) => `
+        <div class="variant-gal-thumb ${imgIdx === 0 ? 'is-cover' : ''}" data-idx="${idx}" data-img-idx="${imgIdx}">
+          <img src="${imgUrl}" alt="${v.name} #${imgIdx + 1}" class="btn-var-set-thumb-cover" data-idx="${idx}" data-img-idx="${imgIdx}" title="${imgIdx === 0 ? 'Portada principal de este color' : 'Clic para usar como foto principal de este color'}">
+          ${imgIdx === 0 ? '<span class="variant-gal-badge">Principal</span>' : ''}
+          ${imgs.length > 1 ? `<button type="button" class="variant-gal-remove" data-idx="${idx}" data-img-idx="${imgIdx}" title="Quitar esta foto">&times;</button>` : ''}
+        </div>
+      `).join('');
+
+      return `
       <div class="variant-builder-card" data-var-idx="${idx}">
         <div class="variant-thumb-box">
-          <img src="${v.image || prodImgPrimary?.value || 'assets/images/velve_capsule_trio.jpg'}" alt="${v.name}">
+          <img src="${v.image}" alt="${v.name}">
+          <span class="variant-thumb-count">${imgs.length}</span>
         </div>
 
-        <div style="display: flex; flex-direction: column; gap: 0.45rem;">
-          <div style="display: grid; grid-template-columns: 36px 1.2fr 95px; gap: 0.5rem; align-items: center;">
-            <input type="color" class="var-hex-input" data-idx="${idx}" value="${v.hex || '#161514'}" title="Elegir tono en el selector de color" style="width: 34px; height: 30px; padding: 0; border: 1px solid var(--border-light); border-radius: 4px; cursor: pointer; background: none;">
-            <input type="text" class="form-input var-name-input" data-idx="${idx}" value="${v.name}" placeholder="Nombre del color (ej. Warm Sand)" style="padding: 0.38rem 0.6rem; font-size: 0.78rem;">
+        <div style="display: flex; flex-direction: column; gap: 0.5rem; min-width: 0;">
+          <div style="display: grid; grid-template-columns: 36px 1.2fr 96px; gap: 0.5rem; align-items: center;">
+            <input type="color" class="var-hex-input" data-idx="${idx}" value="${v.hex || '#161514'}" title="Elegir tono en el selector de color" style="width: 34px; height: 32px; padding: 0; border: 1px solid var(--border-light); border-radius: 6px; cursor: pointer; background: none;">
+            <input type="text" class="form-input var-name-input" data-idx="${idx}" value="${v.name}" placeholder="Nombre del color (ej. Warm Sand)" style="padding: 0.4rem 0.6rem; font-size: 0.8rem;">
             <div style="display: flex; align-items: center; gap: 0.25rem;">
-              <input type="number" class="form-input var-stock-input" data-idx="${idx}" value="${v.stock ?? 15}" min="0" title="Unidades en stock de este color" style="padding: 0.38rem 0.45rem; font-size: 0.78rem; text-align: center;">
-              <span style="font-size: 0.68rem; color: var(--admin-text-muted);">uds</span>
+              <input type="number" class="form-input var-stock-input tabular-num" data-idx="${idx}" value="${v.stock ?? 15}" min="0" title="Unidades en stock de este color" style="padding: 0.4rem 0.45rem; font-size: 0.8rem; text-align: center;">
+              <span style="font-size: 0.7rem; color: var(--admin-text-muted);">uds</span>
             </div>
           </div>
 
-          <div style="display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap;">
-            <label class="file-upload-btn" style="padding: 0.28rem 0.6rem; font-size: 0.7rem;">
-              <span>📁 Subir Foto Color (PC)</span>
-              <input type="file" accept="image/*" class="var-file-input" data-idx="${idx}" style="display: none;">
+          <div class="variant-gallery-strip" data-idx="${idx}">
+            ${thumbsHtml}
+            <label class="variant-gal-add-tile" title="Agregar una o varias fotos para este color">
+              <span>+ Fotos</span>
+              <input type="file" accept="image/*" multiple class="var-file-input" data-idx="${idx}" style="display: none;">
             </label>
-            <input type="text" class="form-input var-img-input" data-idx="${idx}" value="${v.image || ''}" placeholder="Ruta o URL de la foto de este color" style="flex: 1; min-width: 140px; padding: 0.32rem 0.55rem; font-size: 0.72rem;">
-            <button type="button" class="tone-preset-chip btn-var-make-cover" data-idx="${idx}" style="font-size: 0.66rem; padding: 0.2rem 0.5rem;" title="Usar la foto de este color como portada principal">
-              ⭐ Portada
+          </div>
+
+          <div style="display: flex; gap: 0.45rem; align-items: center; flex-wrap: wrap;">
+            <label class="file-upload-btn" style="padding: 0.3rem 0.65rem; font-size: 0.72rem;">
+              <span>+ Agregar fotos (PC)</span>
+              <input type="file" accept="image/*" multiple class="var-file-input" data-idx="${idx}" style="display: none;">
+            </label>
+            <input type="text" class="form-input var-img-input" data-idx="${idx}" value="" placeholder="Pegar URL de foto adicional y pulsar +" style="flex: 1; min-width: 140px; padding: 0.34rem 0.55rem; font-size: 0.73rem;">
+            <button type="button" class="tone-preset-chip btn-var-add-url" data-idx="${idx}" style="font-size: 0.7rem; padding: 0.25rem 0.55rem;" title="Agregar URL a la galería de este color">
+              + URL
+            </button>
+            <button type="button" class="tone-preset-chip btn-var-make-cover" data-idx="${idx}" style="font-size: 0.68rem; padding: 0.25rem 0.55rem;" title="Usar la foto principal de este color como portada de la prenda">
+              Usar portada
             </button>
           </div>
         </div>
 
         <div>
-          <button type="button" class="admin-btn admin-btn-danger btn-remove-var" data-idx="${idx}" style="padding: 0.35rem 0.55rem; font-size: 0.72rem;" title="Eliminar esta variación de color">
+          <button type="button" class="admin-btn admin-btn-danger btn-remove-var" data-idx="${idx}" style="padding: 0.35rem 0.55rem; font-size: 0.75rem;" title="Eliminar esta variación de color">
             &times;
           </button>
         </div>
       </div>
-    `).join('');
+    `;
+    }).join('');
 
     // Bind events on variant rows
     prodVariantsList.querySelectorAll('.var-hex-input').forEach(inp => {
@@ -1105,43 +1208,109 @@ document.addEventListener('DOMContentLoaded', () => {
       });
     });
 
-    prodVariantsList.querySelectorAll('.var-img-input').forEach(inp => {
-      inp.addEventListener('input', () => {
-        const i = Number(inp.getAttribute('data-idx'));
-        if (draftVariants[i]) {
-          draftVariants[i].image = inp.value.trim();
-          const card = inp.closest('.variant-builder-card');
-          const img = card?.querySelector('.variant-thumb-box img');
-          if (img && draftVariants[i].image) img.src = draftVariants[i].image;
-          if (i === 0 && prodImgPrimary && draftVariants[0].image) {
-            prodImgPrimary.value = draftVariants[0].image;
-            if (prodPrimaryPreview) prodPrimaryPreview.src = draftVariants[0].image;
+    // Add image by URL to variant gallery
+    prodVariantsList.querySelectorAll('.btn-var-add-url').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const i = Number(btn.getAttribute('data-idx'));
+        const card = btn.closest('.variant-builder-card');
+        const urlInp = card?.querySelector('.var-img-input');
+        const newUrl = (urlInp?.value || '').trim();
+        if (!newUrl || !draftVariants[i]) return;
+        const curImgs = getVariantImages(draftVariants[i]);
+        const filtered = (curImgs.length === 1 && curImgs[0] === PLACEHOLDER_IMG) ? [] : curImgs;
+        if (!filtered.includes(newUrl)) filtered.push(newUrl);
+        draftVariants[i].images = filtered;
+        draftVariants[i].image = filtered[0];
+        if (i === 0 && prodImgPrimary) {
+          prodImgPrimary.value = filtered[0];
+          if (prodPrimaryPreview) prodPrimaryPreview.src = filtered[0];
+        }
+        renderDraftVariants();
+        showToast(`Foto agregada a "${draftVariants[i].name}".`);
+      });
+    });
+
+    // Multi-file upload per color variant (appends to existing photos!)
+    prodVariantsList.querySelectorAll('.var-file-input').forEach(fileInp => {
+      fileInp.addEventListener('change', async (e) => {
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
+        const i = Number(fileInp.getAttribute('data-idx'));
+        if (!draftVariants[i]) return;
+        let added = 0;
+        const curImgs = getVariantImages(draftVariants[i]);
+        // Replace default placeholder if it's the only image so far
+        const nextImgs = (curImgs.length === 1 && curImgs[0] === PLACEHOLDER_IMG) ? [] : curImgs.slice();
+
+        for (let f = 0; f < files.length; f++) {
+          try {
+            const dataUrl = await processImageFile(files[f]);
+            if (dataUrl && !nextImgs.includes(dataUrl)) {
+              nextImgs.push(dataUrl);
+              added++;
+            }
+          } catch (err) {
+            console.error(err);
           }
+        }
+        fileInp.value = '';
+
+        if (added > 0) {
+          draftVariants[i].images = nextImgs;
+          draftVariants[i].image = nextImgs[0];
+          if (i === 0 && prodImgPrimary) {
+            prodImgPrimary.value = nextImgs[0];
+            if (prodPrimaryPreview) prodPrimaryPreview.src = nextImgs[0];
+            if (nextImgs[1] && prodImgSecondary && (!prodImgSecondary.value || prodImgSecondary.value === 'assets/images/velve_textile_atelier.jpg' || prodImgSecondary.value === prodImgPrimary.value)) {
+              prodImgSecondary.value = nextImgs[1];
+              if (prodSecondaryPreview) prodSecondaryPreview.src = nextImgs[1];
+            }
+          }
+          renderDraftVariants();
           updateWizardLivePreview();
+          showToast(`${added} foto(s) agregada(s) a "${draftVariants[i].name}" (${nextImgs.length} en total).`);
         }
       });
     });
 
-    prodVariantsList.querySelectorAll('.var-file-input').forEach(fileInp => {
-      fileInp.addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
-        const i = Number(fileInp.getAttribute('data-idx'));
-        try {
-          const dataUrl = await processImageFile(file);
-          if (draftVariants[i]) {
-            draftVariants[i].image = dataUrl;
-            if (i === 0 && prodImgPrimary) {
-              prodImgPrimary.value = dataUrl;
-              if (prodPrimaryPreview) prodPrimaryPreview.src = dataUrl;
-            }
-            renderDraftVariants();
-            updateWizardLivePreview();
-            showToast(`Foto cargada para "${draftVariants[i].name}".`);
-          }
-        } catch (err) {
-          alert(err.message);
+    // Click any gallery thumb to promote it to cover (photo #1 of that color)
+    prodVariantsList.querySelectorAll('.btn-var-set-thumb-cover').forEach(imgEl => {
+      imgEl.addEventListener('click', () => {
+        const i = Number(imgEl.getAttribute('data-idx'));
+        const imgIdx = Number(imgEl.getAttribute('data-img-idx'));
+        if (!draftVariants[i] || imgIdx <= 0) return;
+        const imgs = getVariantImages(draftVariants[i]);
+        const [picked] = imgs.splice(imgIdx, 1);
+        imgs.unshift(picked);
+        draftVariants[i].images = imgs;
+        draftVariants[i].image = imgs[0];
+        if (i === 0 && prodImgPrimary) {
+          prodImgPrimary.value = imgs[0];
+          if (prodPrimaryPreview) prodPrimaryPreview.src = imgs[0];
         }
+        renderDraftVariants();
+        showToast(`Foto principal actualizada para "${draftVariants[i].name}".`);
+      });
+    });
+
+    // Remove individual photo from a color variant gallery
+    prodVariantsList.querySelectorAll('.variant-gal-remove').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const i = Number(btn.getAttribute('data-idx'));
+        const imgIdx = Number(btn.getAttribute('data-img-idx'));
+        if (!draftVariants[i]) return;
+        const imgs = getVariantImages(draftVariants[i]);
+        if (imgs.length <= 1) return;
+        imgs.splice(imgIdx, 1);
+        draftVariants[i].images = imgs;
+        draftVariants[i].image = imgs[0];
+        if (i === 0 && prodImgPrimary) {
+          prodImgPrimary.value = imgs[0];
+          if (prodPrimaryPreview) prodPrimaryPreview.src = imgs[0];
+        }
+        renderDraftVariants();
+        showToast('Foto removida de la galería del color.');
       });
     });
 
@@ -1174,10 +1343,13 @@ document.addEventListener('DOMContentLoaded', () => {
   }
 
   function addDraftVariant(variantObj) {
+    const img = variantObj?.image || prodImgPrimary?.value || PLACEHOLDER_IMG;
+    const imgs = Array.isArray(variantObj?.images) && variantObj.images.length ? variantObj.images.slice() : [img];
     draftVariants.push({
       name: variantObj?.name || `Color ${draftVariants.length + 1}`,
       hex: variantObj?.hex || '#B69B84',
-      image: variantObj?.image || prodImgPrimary?.value || 'assets/images/velve_capsule_trio.jpg',
+      image: imgs[0],
+      images: imgs,
       stock: variantObj?.stock ?? 12
     });
     renderDraftVariants();
@@ -1206,6 +1378,7 @@ document.addEventListener('DOMContentLoaded', () => {
           const fallbackTone = tones[i % (tones.length || 1)] || { name: cleanFileName, hex: '#161514' };
           if (i === 0 && draftVariants.length === 1 && draftVariants[0].image === 'assets/images/velve_capsule_trio.jpg') {
             draftVariants[0].image = compressed;
+            draftVariants[0].images = [compressed];
             draftVariants[0].name = cleanFileName || fallbackTone.name;
             if (prodImgPrimary) prodImgPrimary.value = compressed;
             if (prodPrimaryPreview) prodPrimaryPreview.src = compressed;
@@ -1214,6 +1387,7 @@ document.addEventListener('DOMContentLoaded', () => {
               name: cleanFileName || fallbackTone.name,
               hex: fallbackTone.hex || '#161514',
               image: compressed,
+              images: [compressed],
               stock: 12
             });
           }
@@ -1294,7 +1468,12 @@ document.addEventListener('DOMContentLoaded', () => {
         if (prodImgPrimary) prodImgPrimary.value = compressed;
         if (prodPrimaryPreview) prodPrimaryPreview.src = compressed;
         if (draftVariants[0]) {
+          const curImgs = getVariantImages(draftVariants[0]);
+          const nextImgs = (curImgs.length === 1 && curImgs[0] === PLACEHOLDER_IMG)
+            ? [compressed]
+            : [compressed, ...curImgs.filter(u => u !== compressed)];
           draftVariants[0].image = compressed;
+          draftVariants[0].images = nextImgs;
           renderDraftVariants();
         }
         updateWizardLivePreview();
@@ -1507,6 +1686,7 @@ document.addEventListener('DOMContentLoaded', () => {
         name: 'Obsidian Velvet (Negro)',
         hex: '#161514',
         image: 'assets/images/velve_capsule_trio.jpg',
+        images: ['assets/images/velve_capsule_trio.jpg'],
         stock: 15
       }
     ];
@@ -1565,16 +1745,23 @@ document.addEventListener('DOMContentLoaded', () => {
     }
 
     draftVariants = (prod.colors && prod.colors.length)
-      ? prod.colors.map(c => ({
-          name: c.name || 'Obsidian Velvet',
-          hex: c.hex || '#161514',
-          image: c.image || prod.imagePrimary,
-          stock: c.stock ?? 15
-        }))
+      ? prod.colors.map(c => {
+          const cImgs = window.VelveStore.getColorImages
+            ? window.VelveStore.getColorImages(c, prod.imagePrimary)
+            : [c.image || prod.imagePrimary];
+          return {
+            name: c.name || 'Obsidian Velvet',
+            hex: c.hex || '#161514',
+            image: cImgs[0] || prod.imagePrimary,
+            images: cImgs,
+            stock: c.stock ?? 15
+          };
+        })
       : [{
           name: 'Obsidian Velvet',
           hex: '#161514',
           image: prod.imagePrimary,
+          images: [prod.imagePrimary],
           stock: 15
         }];
 
@@ -1608,17 +1795,23 @@ document.addEventListener('DOMContentLoaded', () => {
       return;
     }
 
-    const cleanedColors = draftVariants.map((v, idx) => ({
-      name: (v.name || `Tono ${idx + 1}`).trim(),
-      hex: v.hex || '#161514',
-      style: `background-color: ${v.hex || '#161514'};`,
-      image: (v.image || prodImgPrimary.value || 'assets/images/velve_capsule_trio.jpg').trim(),
-      active: idx === 0,
-      stock: Math.max(0, Number(v.stock) || 0)
-    }));
+    const cleanedColors = draftVariants.map((v, idx) => {
+      const imgs = getVariantImages(v);
+      const firstImg = imgs[0] || (prodImgPrimary.value || PLACEHOLDER_IMG).trim();
+      return {
+        name: (v.name || `Tono ${idx + 1}`).trim(),
+        hex: v.hex || '#161514',
+        style: `background-color: ${v.hex || '#161514'};`,
+        image: firstImg,
+        images: imgs.length ? imgs : [firstImg],
+        active: idx === 0,
+        stock: Math.max(0, Number(v.stock) || 0)
+      };
+    });
 
-    const primaryImgUrl = (prodImgPrimary.value || cleanedColors[0]?.image || 'assets/images/velve_capsule_trio.jpg').trim();
-    const secondaryImgUrl = (prodImgSecondary.value || cleanedColors[1]?.image || primaryImgUrl).trim();
+    const primaryImgUrl = (prodImgPrimary.value || cleanedColors[0]?.image || PLACEHOLDER_IMG).trim();
+    const firstColorSecond = (cleanedColors[0]?.images && cleanedColors[0].images[1]) ? cleanedColors[0].images[1] : null;
+    const secondaryImgUrl = (prodImgSecondary.value || firstColorSecond || cleanedColors[1]?.image || primaryImgUrl).trim();
     const customSkuVal = (prodCustomSku?.value || '').trim();
     const sizingConfig = getWizardSizingConfig();
 
@@ -1650,7 +1843,7 @@ document.addEventListener('DOMContentLoaded', () => {
       showToast(`Publicación "${productData.name}" actualizada (${cleanedColors.length} colores).`);
     } else {
       window.VelveStore.addProduct(productData);
-      showToast(`¡Publicación "${productData.name}" creada con ${cleanedColors.length} variación(es)!`);
+      showToast(`Publicación "${productData.name}" creada con ${cleanedColors.length} variación(es).`);
     }
 
     renderCatalogTable();
@@ -1915,14 +2108,32 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       const prodEntry = groupedMap.get(groupKey);
-      prodEntry.colors.push({
-        name: colorName,
-        hex: colorHex,
-        style: `background-color: ${colorHex};`,
-        image: fotoColor,
-        active: prodEntry.colors.length === 0,
-        stock: isNaN(stockColor) ? 15 : stockColor
-      });
+      const rawFotoList = String(fotoColor || '')
+        .split('|')
+        .map(s => s.trim())
+        .filter(Boolean);
+      const firstFoto = rawFotoList[0] || 'assets/images/velve_capsule_trio.jpg';
+
+      // If this exact color already exists in this SKU, append additional photos to its gallery!
+      const existingColor = prodEntry.colors.find(c => c.name.toLowerCase() === colorName.toLowerCase());
+      if (existingColor) {
+        const curImgs = Array.isArray(existingColor.images) ? existingColor.images : [existingColor.image];
+        rawFotoList.forEach(u => {
+          if (u && !curImgs.includes(u)) curImgs.push(u);
+        });
+        existingColor.images = curImgs;
+        existingColor.image = curImgs[0] || existingColor.image;
+      } else {
+        prodEntry.colors.push({
+          name: colorName,
+          hex: colorHex,
+          style: `background-color: ${colorHex};`,
+          image: firstFoto,
+          images: rawFotoList.length ? rawFotoList : [firstFoto],
+          active: prodEntry.colors.length === 0,
+          stock: isNaN(stockColor) ? 15 : stockColor
+        });
+      }
     });
 
     return Array.from(groupedMap.values());
@@ -1960,10 +2171,10 @@ document.addEventListener('DOMContentLoaded', () => {
                   <span style="width: 9px; height: 9px; border-radius: 50%; background: ${c.hex}; display: inline-block; border: 1px solid rgba(0,0,0,0.2);"></span>
                   <span style="overflow: hidden; text-overflow: ellipsis; white-space: nowrap;">${c.name}</span>
                 </div>
-                <span style="font-size: 0.68rem; color: var(--admin-text-muted); display: block;">Stock: ${c.stock} uds</span>
-                <label style="font-size: 0.66rem; color: var(--accent-wine); font-weight: 700; cursor: pointer; text-decoration: underline;">
-                  📁 Subir foto PC
-                  <input type="file" accept="image/*" class="bulk-prev-file-input" data-pidx="${pIdx}" data-cidx="${cIdx}" style="display: none;">
+                <span style="font-size: 0.68rem; color: var(--admin-text-muted); display: block;">Stock: ${c.stock} uds &middot; ${(c.images?.length || 1)} foto(s)</span>
+                <label style="font-size: 0.68rem; color: var(--accent-espresso); font-weight: 600; cursor: pointer; text-decoration: underline;">
+                  + Agregar fotos (PC)
+                  <input type="file" accept="image/*" multiple class="bulk-prev-file-input" data-pidx="${pIdx}" data-cidx="${cIdx}" style="display: none;">
                 </label>
               </div>
             </div>
@@ -1974,18 +2185,24 @@ document.addEventListener('DOMContentLoaded', () => {
 
     bulkPreviewContainer.querySelectorAll('.bulk-prev-file-input').forEach(inp => {
       inp.addEventListener('change', async (e) => {
-        const file = e.target.files[0];
-        if (!file) return;
+        const files = Array.from(e.target.files || []);
+        if (!files.length) return;
         const pIdx = Number(inp.getAttribute('data-pidx'));
         const cIdx = Number(inp.getAttribute('data-cidx'));
+        if (!stagedBulkProducts[pIdx] || !stagedBulkProducts[pIdx].colors[cIdx]) return;
         try {
-          const dataUrl = await processImageFile(file);
-          if (stagedBulkProducts[pIdx] && stagedBulkProducts[pIdx].colors[cIdx]) {
-            stagedBulkProducts[pIdx].colors[cIdx].image = dataUrl;
-            if (cIdx === 0) stagedBulkProducts[pIdx].imagePrimary = dataUrl;
-            renderBulkPreviewTable();
-            showToast('Foto asignada a la variación en vista previa.');
+          const targetCol = stagedBulkProducts[pIdx].colors[cIdx];
+          const curImgs = Array.isArray(targetCol.images) ? targetCol.images.slice() : (targetCol.image ? [targetCol.image] : []);
+          const nextImgs = (curImgs.length === 1 && curImgs[0] === PLACEHOLDER_IMG) ? [] : curImgs;
+          for (let i = 0; i < files.length; i++) {
+            const dataUrl = await processImageFile(files[i]);
+            if (dataUrl && !nextImgs.includes(dataUrl)) nextImgs.push(dataUrl);
           }
+          targetCol.images = nextImgs;
+          targetCol.image = nextImgs[0] || targetCol.image;
+          if (cIdx === 0 && targetCol.image) stagedBulkProducts[pIdx].imagePrimary = targetCol.image;
+          renderBulkPreviewTable();
+          showToast(`${files.length} foto(s) agregada(s) a "${targetCol.name}".`);
         } catch (err) {
           alert(err.message);
         }
@@ -2026,7 +2243,7 @@ document.addEventListener('DOMContentLoaded', () => {
       if (bulkPasteTextarea) bulkPasteTextarea.value = JSON.stringify(sample, null, 2);
       stagedBulkProducts = groupRowsIntoProducts(sample);
       renderBulkPreviewTable();
-      showToast('Ejemplo cargado en la vista previa. ¡Revisa cómo agrupa las variaciones!');
+      showToast('Ejemplo cargado en la vista previa. Revisa cómo agrupa las variaciones.');
     });
   }
 
@@ -2080,7 +2297,7 @@ document.addEventListener('DOMContentLoaded', () => {
       renderBulkPreviewTable();
       closeBulkUploadModalWindow();
       renderCatalogTable();
-      showToast(`¡Importación exitosa! ${res.imported} publicaciones añadidas al catálogo.`);
+      showToast(`Importación completada: ${res.imported} publicaciones añadidas al catálogo.`);
     });
   }
 
@@ -2104,8 +2321,8 @@ document.addEventListener('DOMContentLoaded', () => {
 
     if (stagedBatchPhotos.length === 0) {
       batchPhotosContainer.innerHTML = `
-        <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1rem; color: var(--admin-text-muted); border: 1px dashed var(--border-light); border-radius: var(--radius-subtle); background: #FFFFFF;">
-          Haz clic en <strong>«📁 Seleccionar Fotos desde mi PC»</strong> para cargar tus imágenes foto por foto y asignarles color, nombre y existencias.
+        <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1rem; color: var(--admin-text-muted); border: 1px dashed var(--border-light); border-radius: var(--radius-control); background: #FFFFFF;">
+          Haz clic en <strong>Seleccionar fotos desde PC</strong> para cargar imágenes y asignarles color, nombre y existencias. Si repites el mismo nombre de color en varias fotos, se agruparán como galería de ese color.
         </div>
       `;
       return;
@@ -2257,7 +2474,31 @@ document.addEventListener('DOMContentLoaded', () => {
         const sharedCat = batchSharedCategory?.value || 'Bodies';
         const sharedPriceVal = Number(batchSharedPrice?.value) || 145000;
         const sharedSkuVal = (batchSharedSku?.value || '').trim() || undefined;
-        const totalUnits = stagedBatchPhotos.reduce((s, item) => s + (Number(item.stock) || 0), 0);
+
+        // Group staged photos with the same color name into a single color with multiple images!
+        const colorGroupsMap = new Map();
+        stagedBatchPhotos.forEach((item, idx) => {
+          const cName = (item.colorName || `Color ${idx + 1}`).trim();
+          const cKey = cName.toLowerCase();
+          if (colorGroupsMap.has(cKey)) {
+            const grp = colorGroupsMap.get(cKey);
+            if (item.image && !grp.images.includes(item.image)) {
+              grp.images.push(item.image);
+            }
+          } else {
+            colorGroupsMap.set(cKey, {
+              name: cName,
+              hex: item.colorHex || '#161514',
+              style: `background-color: ${item.colorHex || '#161514'};`,
+              image: item.image,
+              images: [item.image],
+              active: colorGroupsMap.size === 0,
+              stock: item.stock ?? 15
+            });
+          }
+        });
+        const groupedColors = Array.from(colorGroupsMap.values());
+        const totalUnits = groupedColors.reduce((s, c) => s + (Number(c.stock) || 0), 0);
 
         window.VelveStore.addProduct({
           id: sharedSkuVal,
@@ -2273,16 +2514,9 @@ document.addEventListener('DOMContentLoaded', () => {
             M: Math.max(1, Math.round(totalUnits * 0.35)),
             L: Math.max(1, Math.round(totalUnits * 0.15))
           },
-          colors: stagedBatchPhotos.map((item, idx) => ({
-            name: item.colorName || `Color ${idx + 1}`,
-            hex: item.colorHex || '#161514',
-            style: `background-color: ${item.colorHex || '#161514'};`,
-            image: item.image,
-            active: idx === 0,
-            stock: item.stock ?? 15
-          }))
+          colors: groupedColors
         });
-        showToast(`¡Prenda "${sharedTitle}" creada con ${stagedBatchPhotos.length} variaciones de color!`);
+        showToast(`Prenda "${sharedTitle}" creada con ${groupedColors.length} color(es) y ${stagedBatchPhotos.length} foto(s).`);
       } else {
         const itemsToImport = stagedBatchPhotos.map((item, idx) => ({
           name: item.productName || `Prenda Velve ${idx + 1}`,
@@ -2296,12 +2530,13 @@ document.addEventListener('DOMContentLoaded', () => {
             hex: item.colorHex || '#161514',
             style: `background-color: ${item.colorHex || '#161514'};`,
             image: item.image,
+            images: [item.image],
             active: true,
             stock: item.stock ?? 15
           }]
         }));
         window.VelveStore.bulkImportProducts(itemsToImport, 'append');
-        showToast(`¡Se publicaron ${itemsToImport.length} prendas independientes en el catálogo!`);
+        showToast(`Se publicaron ${itemsToImport.length} prendas independientes en el catálogo.`);
       }
 
       stagedBatchPhotos = [];
@@ -2328,15 +2563,68 @@ document.addEventListener('DOMContentLoaded', () => {
   const pmColorsContainer = document.getElementById('pmColorsContainer');
   const pmColorsCountTag = document.getElementById('pmColorsCountTag');
 
+  let pmDraftGalleries = {};
+
+  function renderPmColorGalleryStrip(colorName, safeColorId) {
+    const stripEl = document.getElementById(`pm-gal-${safeColorId}`);
+    const countEl = document.getElementById(`pm-count-${safeColorId}`);
+    const previewImg = document.getElementById(`preview-col-${safeColorId}`);
+    const gallery = pmDraftGalleries[colorName] || [];
+
+    if (countEl) {
+      countEl.textContent = `${gallery.length} foto${gallery.length === 1 ? '' : 's'}`;
+    }
+    if (previewImg && gallery[0]) {
+      previewImg.src = gallery[0];
+    }
+    if (!stripEl) return;
+
+    stripEl.innerHTML = gallery.map((imgUrl, idx) => `
+      <div class="variant-gal-thumb ${idx === 0 ? 'is-cover' : ''}" data-color="${colorName}" data-img-idx="${idx}">
+        <img src="${imgUrl}" alt="${colorName} ${idx + 1}" class="pm-gal-promote" data-color="${colorName}" data-safe-id="${safeColorId}" data-img-idx="${idx}" title="${idx === 0 ? 'Foto principal de este color' : 'Clic para establecer como foto principal'}">
+        ${idx === 0 ? '<span class="variant-gal-badge">Principal</span>' : ''}
+        ${gallery.length > 1 ? `<button type="button" class="variant-gal-remove pm-gal-remove" data-color="${colorName}" data-safe-id="${safeColorId}" data-img-idx="${idx}" title="Quitar esta foto">&times;</button>` : ''}
+      </div>
+    `).join('');
+
+    stripEl.querySelectorAll('.pm-gal-promote').forEach(img => {
+      img.addEventListener('click', () => {
+        const cName = img.getAttribute('data-color');
+        const sId = img.getAttribute('data-safe-id');
+        const imgIdx = Number(img.getAttribute('data-img-idx'));
+        if (!pmDraftGalleries[cName] || imgIdx <= 0) return;
+        const [picked] = pmDraftGalleries[cName].splice(imgIdx, 1);
+        pmDraftGalleries[cName].unshift(picked);
+        renderPmColorGalleryStrip(cName, sId);
+        showToast(`Foto principal de "${cName}" actualizada.`);
+      });
+    });
+
+    stripEl.querySelectorAll('.pm-gal-remove').forEach(btn => {
+      btn.addEventListener('click', (e) => {
+        e.stopPropagation();
+        const cName = btn.getAttribute('data-color');
+        const sId = btn.getAttribute('data-safe-id');
+        const imgIdx = Number(btn.getAttribute('data-img-idx'));
+        if (!pmDraftGalleries[cName] || pmDraftGalleries[cName].length <= 1) return;
+        pmDraftGalleries[cName].splice(imgIdx, 1);
+        renderPmColorGalleryStrip(cName, sId);
+        showToast('Foto removida de la galería.');
+      });
+    });
+  }
+
   function openPhotoManagerModal(productId, focusColorName = null) {
     const products = window.VelveStore.getProducts();
     const prod = products.find(p => p.id === productId);
     if (!prod) return;
 
     pmProductId.value = prod.id;
-    if (photoModalTitle) photoModalTitle.textContent = `Modificar Fotos y Logo: ${prod.name}`;
+    pmDraftGalleries = {};
+
+    if (photoModalTitle) photoModalTitle.textContent = `Galería de fotos por color: ${prod.name}`;
     if (photoModalSubtitle) {
-      photoModalSubtitle.textContent = `Ref: ${prod.id} • ${prod.category}. Sube tus fotos editadas con tu logo para reemplazar las del proveedor.`;
+      photoModalSubtitle.textContent = `Ref: ${prod.id} · ${prod.category}. Agrega múltiples fotos por color sin borrar las que ya tienes configuradas en la nube.`;
     }
 
     if (pmMainPreview) pmMainPreview.src = prod.imagePrimary;
@@ -2345,96 +2633,124 @@ document.addEventListener('DOMContentLoaded', () => {
     if (pmSecUrl) pmSecUrl.value = prod.imageSecondary || prod.imagePrimary;
 
     const colors = prod.colors || [];
-    if (pmColorsCountTag) pmColorsCountTag.textContent = `${colors.length} tonalidades configuradas`;
+    if (pmColorsCountTag) pmColorsCountTag.textContent = `${colors.length} tonalidad${colors.length === 1 ? '' : 'es'} configurada${colors.length === 1 ? '' : 's'}`;
 
     if (pmColorsContainer) {
       pmColorsContainer.innerHTML = colors.map((c, idx) => {
         const isFocused = focusColorName && c.name.toLowerCase() === focusColorName.toLowerCase();
         const safeColorId = 'col_' + idx;
-        const colorImg = c.image || prod.imagePrimary;
+        const cImgs = window.VelveStore.getColorImages
+          ? window.VelveStore.getColorImages(c, prod.imagePrimary)
+          : [c.image || prod.imagePrimary];
+        pmDraftGalleries[c.name] = cImgs.slice();
+        const colorImg = cImgs[0] || prod.imagePrimary;
 
         return `
-          <div class="photo-upload-slot ${isFocused ? 'focused-slot' : ''}" data-color="${c.name}" id="pm-slot-${safeColorId}" style="${isFocused ? 'border: 2px solid var(--accent-wine); background: #FFF9F7;' : ''}">
+          <div class="photo-upload-slot ${isFocused ? 'focused-slot' : ''}" data-color="${c.name}" id="pm-slot-${safeColorId}" style="${isFocused ? 'border: 1.5px solid var(--obsidian-velvet); background: #FAF8F5;' : ''}">
             <img src="${colorImg}" alt="${c.name}" class="photo-preview-thumb" id="preview-col-${safeColorId}">
             <div class="photo-slot-info">
               <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 0.5rem;">
                 <div style="display: flex; align-items: center; gap: 0.5rem;">
                   <span class="color-swatch-dot" style="${c.style ? `background: ${c.style}` : `background-color: ${c.hex || '#ddd'}`};"></span>
-                  <strong style="font-size: 0.85rem; color: var(--admin-text-primary);">${c.name}</strong>
-                  ${isFocused ? '<span style="font-size: 0.65rem; background: var(--accent-wine); color: #fff; padding: 0.15rem 0.4rem; border-radius: 3px;">Seleccionado para editar</span>' : ''}
+                  <strong style="font-size: 0.88rem; color: var(--admin-text-primary);">${c.name}</strong>
+                  <span class="mono-count-pill" id="pm-count-${safeColorId}">${cImgs.length} foto${cImgs.length === 1 ? '' : 's'}</span>
+                  ${isFocused ? '<span style="font-size: 0.68rem; background: var(--obsidian-velvet); color: #FAF8F5; padding: 0.14rem 0.48rem; border-radius: 5px;">Editando</span>' : ''}
                 </div>
                 <div style="display: flex; align-items: center; gap: 0.4rem;">
-                  <span style="font-size: 0.75rem; color: var(--admin-text-secondary); font-weight: 600;">Inventario Color:</span>
-                  <input type="number" min="0" class="color-stock-input pm-color-stock" data-color="${c.name}" value="${c.stock ?? 15}" style="width: 58px; padding: 0.25rem;">
+                  <span style="font-size: 0.75rem; color: var(--admin-text-secondary); font-weight: 500;">Stock</span>
+                  <input type="number" min="0" class="color-stock-input pm-color-stock tabular-num" data-color="${c.name}" value="${c.stock ?? 15}" style="width: 60px; padding: 0.25rem;">
                   <span style="font-size: 0.72rem; color: var(--admin-text-muted);">uds</span>
                 </div>
               </div>
 
-              <div>
-                <label style="font-size: 0.7rem; color: var(--admin-text-muted); display: block; margin-bottom: 2px;">
-                  URL o ruta de la foto con tu logo para este color:
-                </label>
-                <input type="text" class="form-input pm-color-url" data-color="${c.name}" data-preview-id="preview-col-${safeColorId}" value="${c.image || ''}" placeholder="URL o ruta de imagen (ej. assets/images/... o Base64)" style="font-size: 0.75rem; padding: 0.4rem;">
-              </div>
+              <div class="variant-gallery-strip" id="pm-gal-${safeColorId}"></div>
 
-              <div style="display: flex; gap: 0.6rem; align-items: center; flex-wrap: wrap;">
-                <label class="file-upload-btn">
-                  <span>📁 Subir Foto con Logo (desde tu PC)</span>
-                  <input type="file" accept="image/*" class="pm-color-file-input" data-color="${c.name}" data-preview-id="preview-col-${safeColorId}" data-status-id="status-${safeColorId}" style="display: none;">
+              <div style="display: flex; gap: 0.5rem; align-items: center; flex-wrap: wrap;">
+                <label class="file-upload-btn" style="background: var(--obsidian-velvet); color: #FAF8F5; border-color: var(--obsidian-velvet);">
+                  <span>+ Agregar fotos (varias)</span>
+                  <input type="file" accept="image/*" multiple class="pm-color-file-input" data-color="${c.name}" data-safe-id="${safeColorId}" data-status-id="status-${safeColorId}" style="display: none;">
                 </label>
-                <span id="status-${safeColorId}" style="font-size: 0.72rem; color: #15803d; font-weight: 600; display: none;">
-                  ✓ Foto con logo cargada
-                </span>
+                <input type="text" class="form-input pm-color-add-url-input" data-color="${c.name}" data-safe-id="${safeColorId}" placeholder="Pegar URL de foto adicional" style="flex: 1; min-width: 150px; font-size: 0.75rem; padding: 0.38rem 0.6rem;">
+                <button type="button" class="tone-preset-chip pm-color-add-url-btn" data-color="${c.name}" data-safe-id="${safeColorId}" style="font-size: 0.72rem; padding: 0.3rem 0.65rem;">
+                  + Añadir URL
+                </button>
+                <span id="status-${safeColorId}" style="font-size: 0.73rem; color: var(--status-paid); font-weight: 500; display: none;"></span>
               </div>
             </div>
           </div>
         `;
       }).join('');
 
-      // Attach file input change for color variants
+      // Render gallery strips for each color
+      colors.forEach((c, idx) => {
+        renderPmColorGalleryStrip(c.name, 'col_' + idx);
+      });
+
+      // Attach multi-file append handler for color variants
       pmColorsContainer.querySelectorAll('.pm-color-file-input').forEach(fileInput => {
         fileInput.addEventListener('change', async (e) => {
-          const file = e.target.files[0];
-          if (!file) return;
+          const files = Array.from(e.target.files || []);
+          if (!files.length) return;
 
           const colorName = fileInput.getAttribute('data-color');
-          const previewId = fileInput.getAttribute('data-preview-id');
+          const safeId = fileInput.getAttribute('data-safe-id');
           const statusId = fileInput.getAttribute('data-status-id');
-          const previewImg = document.getElementById(previewId);
           const statusEl = document.getElementById(statusId);
-          const urlInput = pmColorsContainer.querySelector(`.pm-color-url[data-color="${colorName}"]`);
 
           if (statusEl) {
             statusEl.style.display = 'inline';
-            statusEl.textContent = '⏳ Comprimiendo y cargando...';
+            statusEl.textContent = `Optimizando ${files.length} foto(s)...`;
             statusEl.style.color = 'var(--admin-text-secondary)';
           }
 
-          try {
-            const compressed = await processImageFile(file);
-            if (previewImg) previewImg.src = compressed;
-            if (urlInput) urlInput.value = compressed;
-            if (statusEl) {
-              statusEl.textContent = '✓ Foto con logo lista para guardar';
-              statusEl.style.color = '#15803d';
+          let addedCount = 0;
+          const gallery = pmDraftGalleries[colorName] || [];
+          const cleanBase = (gallery.length === 1 && gallery[0] === PLACEHOLDER_IMG) ? [] : gallery.slice();
+
+          for (let i = 0; i < files.length; i++) {
+            try {
+              const compressed = await processImageFile(files[i]);
+              if (compressed && !cleanBase.includes(compressed)) {
+                cleanBase.push(compressed);
+                addedCount++;
+              }
+            } catch (err) {
+              console.error('Error al subir imagen:', err);
             }
-            showToast(`Foto de "${colorName}" cargada correctamente.`);
-          } catch (err) {
-            console.error('Error al subir imagen:', err);
-            alert('Error al procesar la foto: ' + err.message);
-            if (statusEl) statusEl.style.display = 'none';
+          }
+
+          fileInput.value = '';
+          pmDraftGalleries[colorName] = cleanBase.length ? cleanBase : gallery;
+          renderPmColorGalleryStrip(colorName, safeId);
+
+          if (statusEl) {
+            statusEl.textContent = addedCount > 0
+              ? `${addedCount} foto(s) agregada(s). Recuerda guardar.`
+              : 'Sin cambios nuevos.';
+            statusEl.style.color = 'var(--status-paid)';
+          }
+          if (addedCount > 0) {
+            showToast(`${addedCount} foto(s) agregada(s) a "${colorName}".`);
           }
         });
       });
 
-      // Attach live preview for URL input
-      pmColorsContainer.querySelectorAll('.pm-color-url').forEach(urlInput => {
-        urlInput.addEventListener('input', () => {
-          const previewId = urlInput.getAttribute('data-preview-id');
-          const previewImg = document.getElementById(previewId);
-          if (previewImg && urlInput.value.trim()) {
-            previewImg.src = urlInput.value.trim();
-          }
+      // Attach add URL button handler
+      pmColorsContainer.querySelectorAll('.pm-color-add-url-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          const colorName = btn.getAttribute('data-color');
+          const safeId = btn.getAttribute('data-safe-id');
+          const slot = btn.closest('.photo-upload-slot');
+          const urlInp = slot?.querySelector('.pm-color-add-url-input');
+          const val = (urlInp?.value || '').trim();
+          if (!val) return;
+          const cur = pmDraftGalleries[colorName] || [];
+          const next = (cur.length === 1 && cur[0] === PLACEHOLDER_IMG) ? [] : cur.slice();
+          if (!next.includes(val)) next.push(val);
+          pmDraftGalleries[colorName] = next;
+          if (urlInp) urlInp.value = '';
+          renderPmColorGalleryStrip(colorName, safeId);
+          showToast(`URL agregada a la galería de "${colorName}".`);
         });
       });
     }
@@ -2508,17 +2824,9 @@ document.addEventListener('DOMContentLoaded', () => {
       const mainUrl = pmMainUrl ? pmMainUrl.value.trim() : '';
       const secUrl = pmSecUrl ? pmSecUrl.value.trim() : '';
 
-      const colorImages = {};
       const colorStocks = {};
 
       if (pmColorsContainer) {
-        pmColorsContainer.querySelectorAll('.pm-color-url').forEach(input => {
-          const colorName = input.getAttribute('data-color');
-          if (colorName && input.value.trim()) {
-            colorImages[colorName] = input.value.trim();
-          }
-        });
-
         pmColorsContainer.querySelectorAll('.pm-color-stock').forEach(input => {
           const colorName = input.getAttribute('data-color');
           if (colorName) {
@@ -2530,12 +2838,12 @@ document.addEventListener('DOMContentLoaded', () => {
       const updated = window.VelveStore.updateAllProductImages(pId, {
         imagePrimary: mainUrl,
         imageSecondary: secUrl,
-        colorImages: colorImages,
+        colorGalleries: pmDraftGalleries,
         colorStocks: colorStocks
       });
 
       if (updated) {
-        showToast(`¡Fotos e inventario de "${updated.name}" guardados exitosamente!`);
+        showToast(`Galería e inventario de "${updated.name}" guardados y sincronizados.`);
         closePhotoModalWindow();
         renderCatalogTable();
       } else {
@@ -2601,8 +2909,8 @@ document.addEventListener('DOMContentLoaded', () => {
               </div>
               ${order.customer?.phone ? `
                 <div style="font-size: 0.72rem; margin-top: 2px;">
-                  <a href="https://wa.me/${order.customer.phone.replace(/\D/g, '')}" target="_blank" style="color: #15803d; font-weight: 600; text-decoration: none; display: inline-flex; align-items: center; gap: 3px;">
-                    <span>💬 ${order.customer.phone}</span>
+                  <a href="https://wa.me/${order.customer.phone.replace(/\D/g, '')}" target="_blank" style="color: var(--status-paid); font-weight: 500; text-decoration: none; display: inline-flex; align-items: center; gap: 4px;">
+                    <span>WhatsApp ${order.customer.phone}</span>
                   </a>
                 </div>
               ` : ''}
@@ -2690,7 +2998,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     renderSalesDashboard();
     renderCatalogTable();
-    showToast(`¡Nueva venta generada! Orden ${newOrder.id}: ${randomProduct.name} (${chosenColorName}, Talla ${randomSize})`);
+    showToast(`Nueva orden generada ${newOrder.id}: ${randomProduct.name} (${chosenColorName}, ${randomSize}).`);
   }
 
   if (btnSimulateSale) btnSimulateSale.addEventListener('click', simulateSale);
@@ -2742,10 +3050,10 @@ document.addEventListener('DOMContentLoaded', () => {
     if (supabaseStatusBadge) {
       if (window.VelveStore.isSupabaseConfigured()) {
         supabaseStatusBadge.className = 'status-badge in-stock';
-        supabaseStatusBadge.textContent = '☁️ Conectado a Supabase';
+        supabaseStatusBadge.textContent = 'Conectado a Supabase';
       } else {
         supabaseStatusBadge.className = 'status-badge low-stock';
-        supabaseStatusBadge.textContent = 'Modo Local (Sin conectar)';
+        supabaseStatusBadge.textContent = 'Modo local (sin conectar)';
       }
     }
   }
@@ -2775,7 +3083,7 @@ document.addEventListener('DOMContentLoaded', () => {
       btnTestSaveSupabase.textContent = 'Probando conexión...';
       const testRes = await window.VelveStore.testSupabaseConnection();
       btnTestSaveSupabase.disabled = false;
-      btnTestSaveSupabase.textContent = 'Guardar y Probar Conexión Supabase';
+      btnTestSaveSupabase.textContent = 'Guardar y probar conexión';
 
       showSupabaseFeedback(testRes.message, testRes.ok);
       if (testRes.ok) {
@@ -2783,7 +3091,7 @@ document.addEventListener('DOMContentLoaded', () => {
         loadDesignerForm();
         renderCatalogTable();
         renderSalesDashboard();
-        showToast('¡Conectado y sincronizado con Supabase exitosamente!');
+        showToast('Conectado y sincronizado con Supabase.');
       }
     });
   }

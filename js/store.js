@@ -293,30 +293,69 @@
       });
     },
 
+    // -------------------------------------------------------------------------
+    // Color Multi-Photo Gallery Helpers (100% backward compatible with cloud data)
+    // -------------------------------------------------------------------------
+    getColorImages: function (colorObj, fallbackImg = 'assets/images/velve_capsule_trio.jpg') {
+      const list = [];
+      const seen = new Set();
+      const pushUnique = (url) => {
+        if (!url || typeof url !== 'string') return;
+        const clean = url.trim();
+        if (clean && !seen.has(clean)) {
+          seen.add(clean);
+          list.push(clean);
+        }
+      };
+
+      if (colorObj) {
+        if (Array.isArray(colorObj.images) && colorObj.images.length) {
+          colorObj.images.forEach(pushUnique);
+        }
+        if (colorObj.image) {
+          // Ensure primary image is preserved if not already inside images[]
+          if (!seen.has(String(colorObj.image).trim())) {
+            const primaryClean = String(colorObj.image).trim();
+            if (primaryClean) {
+              list.unshift(primaryClean);
+              seen.add(primaryClean);
+            }
+          }
+        }
+      }
+
+      if (list.length === 0 && fallbackImg) {
+        pushUnique(fallbackImg);
+      }
+      return list;
+    },
+
+    normalizeColorVariant: function (c, fallbackImg, idx = 0, fallbackStock = 15) {
+      const images = this.getColorImages(c, fallbackImg || 'assets/images/velve_capsule_trio.jpg');
+      const primary = images[0] || fallbackImg || 'assets/images/velve_capsule_trio.jpg';
+      return {
+        name: (c && c.name ? String(c.name) : `Color ${idx + 1}`).trim(),
+        hex: (c && c.hex) || '#161514',
+        style: (c && c.style) || `background-color: ${(c && c.hex) || '#161514'};`,
+        image: primary,
+        images: images,
+        active: idx === 0,
+        stock: (c && c.stock !== undefined && c.stock !== null) ? Math.max(0, Number(c.stock)) : fallbackStock
+      };
+    },
+
     addProduct: function (productData) {
       const products = this.getProducts();
       const stockObj = productData.stock || { XS: 5, S: 10, M: 10, L: 5 };
       const initialTotal = Object.values(stockObj).reduce((a, b) => a + (Number(b) || 0), 0) || 30;
+      const fallbackImg = productData.imagePrimary || 'assets/images/velve_capsule_trio.jpg';
       const defaultColors = productData.colors && productData.colors.length
-        ? productData.colors.map((c, idx) => ({
-            name: (c.name || 'Obsidian Velvet').trim(),
-            hex: c.hex || '#161514',
-            style: c.style || `background-color: ${c.hex || '#161514'};`,
-            image: c.image || productData.imagePrimary || 'assets/images/velve_capsule_trio.jpg',
-            active: idx === 0,
-            stock: (c.stock !== undefined && c.stock !== null) ? Math.max(0, Number(c.stock)) : initialTotal
-          }))
-        : [{
-            name: 'Obsidian Velvet',
-            hex: '#161514',
-            style: 'background-color: #161514;',
-            image: productData.imagePrimary || 'assets/images/velve_capsule_trio.jpg',
-            active: true,
-            stock: initialTotal
-          }];
+        ? productData.colors.map((c, idx) => this.normalizeColorVariant(c, fallbackImg, idx, initialTotal))
+        : [this.normalizeColorVariant({ name: 'Obsidian Velvet', hex: '#161514', image: fallbackImg, stock: initialTotal }, fallbackImg, 0, initialTotal)];
 
       const primaryImg = productData.imagePrimary || defaultColors[0]?.image || 'assets/images/velve_capsule_trio.jpg';
-      const secondaryImg = productData.imageSecondary || defaultColors[1]?.image || primaryImg;
+      const firstColorSecondImg = (defaultColors[0]?.images && defaultColors[0].images[1]) ? defaultColors[0].images[1] : null;
+      const secondaryImg = productData.imageSecondary || firstColorSecondImg || defaultColors[1]?.image || primaryImg;
       const sizingConfig = this.normalizeSizingConfig(productData);
 
       const isSale = Boolean(
@@ -352,7 +391,10 @@
       } else {
         products.unshift(newProduct);
       }
-      this.saveProducts(products);
+      this.saveProducts(products, true);
+      if (typeof this._pushSingleProductToCloud === 'function') {
+        this._pushSingleProductToCloud(newProduct);
+      }
       return newProduct;
     },
 
@@ -365,26 +407,14 @@
         if (!raw || !raw.name) return;
         const stockObj = raw.stock || { XS: 5, S: 10, M: 10, L: 5 };
         const sumSizes = Object.values(stockObj).reduce((a, b) => a + (Number(b) || 0), 0) || 20;
+        const fallbackImg = raw.imagePrimary || 'assets/images/velve_capsule_trio.jpg';
         const colors = Array.isArray(raw.colors) && raw.colors.length
-          ? raw.colors.map((c, cIdx) => ({
-              name: (c.name || 'Obsidian Velvet').trim(),
-              hex: c.hex || '#161514',
-              style: c.style || `background-color: ${c.hex || '#161514'};`,
-              image: c.image || raw.imagePrimary || 'assets/images/velve_capsule_trio.jpg',
-              active: cIdx === 0,
-              stock: (c.stock !== undefined && c.stock !== null) ? Math.max(0, Number(c.stock)) : sumSizes
-            }))
-          : [{
-              name: 'Obsidian Velvet',
-              hex: '#161514',
-              style: 'background-color: #161514;',
-              image: raw.imagePrimary || 'assets/images/velve_capsule_trio.jpg',
-              active: true,
-              stock: sumSizes
-            }];
+          ? raw.colors.map((c, cIdx) => this.normalizeColorVariant(c, fallbackImg, cIdx, sumSizes))
+          : [this.normalizeColorVariant({ name: 'Obsidian Velvet', hex: '#161514', image: fallbackImg, stock: sumSizes }, fallbackImg, 0, sumSizes)];
 
         const primaryImg = raw.imagePrimary || colors[0]?.image || 'assets/images/velve_capsule_trio.jpg';
-        const secondaryImg = raw.imageSecondary || colors[1]?.image || primaryImg;
+        const firstColorSecondImg = (colors[0]?.images && colors[0].images[1]) ? colors[0].images[1] : null;
+        const secondaryImg = raw.imageSecondary || firstColorSecondImg || colors[1]?.image || primaryImg;
         const priceNum = Number(raw.price) || 95000;
         const isSale = Boolean(
           raw.onSale ||
@@ -445,9 +475,17 @@
           existing.colors[0].stock = sumStock;
           if (updatedData.imagePrimary) {
             existing.colors[0].image = updatedData.imagePrimary;
+            const curImgs = this.getColorImages(existing.colors[0], updatedData.imagePrimary);
+            curImgs[0] = updatedData.imagePrimary;
+            existing.colors[0].images = curImgs;
           }
         }
         const merged = Object.assign({}, existing, updatedData);
+        if (Array.isArray(merged.colors) && merged.colors.length) {
+          merged.colors = merged.colors.map((c, cIdx) =>
+            this.normalizeColorVariant(c, merged.imagePrimary, cIdx, c.stock ?? 15)
+          );
+        }
         if (updatedData.sizing || updatedData.sizingMode || updatedData.enabledSizes || updatedData.oneSizeRange !== undefined) {
           merged.sizing = this.normalizeSizingConfig(merged);
         }
@@ -461,7 +499,10 @@
           }
         }
         products[idx] = merged;
-        this.saveProducts(products);
+        this.saveProducts(products, true);
+        if (typeof this._pushSingleProductToCloud === 'function') {
+          this._pushSingleProductToCloud(merged);
+        }
         return products[idx];
       }
       return null;
@@ -484,7 +525,10 @@
       const col = prod.colors.find(c => c.name.toLowerCase() === colorName.toLowerCase());
       if (col) {
         col.stock = Math.max(0, parseInt(newStock, 10) || 0);
-        this.saveProducts(products);
+        this.saveProducts(products, true);
+        if (typeof this._pushSingleProductToCloud === 'function') {
+          this._pushSingleProductToCloud(prod);
+        }
         return col;
       }
       return null;
@@ -496,17 +540,99 @@
       if (!prod || !prod.colors) return null;
       const col = prod.colors.find(c => c.name.toLowerCase() === colorName.toLowerCase());
       if (col) {
-        col.image = newImageUrl;
-        if (prod.colors[0]?.name === col.name) {
-          prod.imagePrimary = newImageUrl;
+        const currentImgs = this.getColorImages(col, prod.imagePrimary);
+        const cleanUrl = (newImageUrl || '').trim();
+        if (cleanUrl) {
+          const rest = currentImgs.filter(u => u !== cleanUrl);
+          col.images = [cleanUrl, ...rest];
+          col.image = cleanUrl;
+          if (prod.colors[0]?.name === col.name) {
+            prod.imagePrimary = cleanUrl;
+          }
         }
-        this.saveProducts(products);
+        this.saveProducts(products, true);
+        if (typeof this._pushSingleProductToCloud === 'function') {
+          this._pushSingleProductToCloud(prod);
+        }
         return col;
       }
       return null;
     },
 
-    updateAllProductImages: function (productId, { imagePrimary, imageSecondary, colorImages, colorStocks }) {
+    // Safely append 1 or multiple new photos to an existing product color without losing existing images
+    addColorImages: function (productId, colorName, newImageUrls) {
+      const products = this.getProducts();
+      const prod = products.find(p => p.id === productId);
+      if (!prod || !prod.colors) return null;
+      const col = prod.colors.find(c => c.name.toLowerCase() === colorName.toLowerCase());
+      if (!col) return null;
+
+      const existingImgs = this.getColorImages(col, prod.imagePrimary);
+      const incoming = Array.isArray(newImageUrls) ? newImageUrls : [newImageUrls];
+      const merged = existingImgs.slice();
+      incoming.forEach(u => {
+        const clean = (u || '').trim();
+        if (clean && !merged.includes(clean)) {
+          merged.push(clean);
+        }
+      });
+
+      col.images = merged;
+      col.image = merged[0] || col.image || prod.imagePrimary;
+
+      if (prod.colors[0]?.name === col.name) {
+        if (!prod.imagePrimary) prod.imagePrimary = col.image;
+        if (merged[1] && (!prod.imageSecondary || prod.imageSecondary === prod.imagePrimary)) {
+          prod.imageSecondary = merged[1];
+        }
+      }
+
+      this.saveProducts(products, true);
+      if (typeof this._pushSingleProductToCloud === 'function') {
+        this._pushSingleProductToCloud(prod);
+      }
+      return col;
+    },
+
+    // Replace ordered gallery for a specific color (reordering cover, deleting 1 photo, adding photos)
+    setColorGallery: function (productId, colorName, imagesArray) {
+      const products = this.getProducts();
+      const prod = products.find(p => p.id === productId);
+      if (!prod || !prod.colors) return null;
+      const col = prod.colors.find(c => c.name.toLowerCase() === colorName.toLowerCase());
+      if (!col) return null;
+
+      const cleanList = [];
+      const seen = new Set();
+      (Array.isArray(imagesArray) ? imagesArray : []).forEach(u => {
+        const clean = (u || '').trim();
+        if (clean && !seen.has(clean)) {
+          seen.add(clean);
+          cleanList.push(clean);
+        }
+      });
+      if (cleanList.length === 0) {
+        cleanList.push(col.image || prod.imagePrimary || 'assets/images/velve_capsule_trio.jpg');
+      }
+
+      col.images = cleanList;
+      col.image = cleanList[0];
+
+      if (prod.colors[0]?.name === col.name) {
+        prod.imagePrimary = col.image;
+        if (cleanList[1]) {
+          prod.imageSecondary = cleanList[1];
+        }
+      }
+
+      this.saveProducts(products, true);
+      if (typeof this._pushSingleProductToCloud === 'function') {
+        this._pushSingleProductToCloud(prod);
+      }
+      return col;
+    },
+
+    updateAllProductImages: function (productId, { imagePrimary, imageSecondary, colorImages, colorGalleries, colorStocks }) {
       const products = this.getProducts();
       const prod = products.find(p => p.id === productId);
       if (!prod) return null;
@@ -514,15 +640,35 @@
       if (imageSecondary) prod.imageSecondary = imageSecondary;
       if (prod.colors) {
         prod.colors.forEach(c => {
-          if (colorImages && colorImages[c.name]) {
-            c.image = colorImages[c.name];
+          if (colorGalleries && Array.isArray(colorGalleries[c.name]) && colorGalleries[c.name].length) {
+            const cleanGal = [];
+            const seen = new Set();
+            colorGalleries[c.name].forEach(u => {
+              const cl = (u || '').trim();
+              if (cl && !seen.has(cl)) {
+                seen.add(cl);
+                cleanGal.push(cl);
+              }
+            });
+            if (cleanGal.length) {
+              c.images = cleanGal;
+              c.image = cleanGal[0];
+            }
+          } else if (colorImages && colorImages[c.name]) {
+            const cur = this.getColorImages(c, prod.imagePrimary);
+            const first = colorImages[c.name].trim();
+            c.image = first;
+            c.images = [first, ...cur.filter(u => u !== first)];
           }
           if (colorStocks && colorStocks[c.name] !== undefined) {
             c.stock = Math.max(0, parseInt(colorStocks[c.name], 10) || 0);
           }
         });
       }
-      this.saveProducts(products);
+      this.saveProducts(products, true);
+      if (typeof this._pushSingleProductToCloud === 'function') {
+        this._pushSingleProductToCloud(prod);
+      }
       return prod;
     },
 
@@ -964,6 +1110,11 @@
       } catch (e) {
         return false;
       }
+    },
+
+    _pushSingleProductToCloud: async function (productObj) {
+      if (!this.isSupabaseConfigured() || !productObj || !productObj.id) return false;
+      return this._pushProductsToCloud([productObj]);
     },
 
     _pushProductsToCloud: async function (productsArray) {

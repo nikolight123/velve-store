@@ -1737,13 +1737,107 @@ h1, h2, h3, h4, .serif-font {
 .quickview-media {
   position: relative;
   height: 100%;
-  min-height: 400px;
+  min-height: 420px;
+  display: flex;
+  flex-direction: column;
+  background-color: #F4EFE8;
 }
 
-.quickview-media img {
+.qv-main-stage {
+  position: relative;
+  flex: 1;
+  min-height: 360px;
+  overflow: hidden;
+  background-color: #F4EFE8;
+}
+
+.qv-main-stage img {
   width: 100%;
   height: 100%;
   object-fit: cover;
+  display: block;
+  transition: opacity 0.2s ease;
+}
+
+.qv-nav-btn {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  background: rgba(250, 248, 245, 0.9);
+  border: 1px solid rgba(22, 21, 20, 0.12);
+  color: #161514;
+  font-size: 1.35rem;
+  line-height: 1;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  z-index: 4;
+  transition: background-color 0.16s ease, color 0.16s ease, border-color 0.16s ease;
+}
+
+.qv-nav-btn:hover {
+  background: #161514;
+  color: #FAF8F5;
+  border-color: #161514;
+}
+
+.qv-nav-prev { left: 12px; }
+.qv-nav-next { right: 12px; }
+
+.qv-gallery-counter {
+  position: absolute;
+  bottom: 12px;
+  right: 12px;
+  background: rgba(22, 21, 20, 0.72);
+  color: #FAF8F5;
+  font-size: 0.7rem;
+  font-weight: 500;
+  font-variant-numeric: tabular-nums;
+  padding: 0.22rem 0.55rem;
+  border-radius: 6px;
+  letter-spacing: 0.04em;
+  z-index: 4;
+}
+
+.qv-thumbs-strip {
+  display: flex;
+  gap: 8px;
+  padding: 10px 12px;
+  background-color: #FAF8F5;
+  border-top: 1px solid rgba(22, 21, 20, 0.08);
+  overflow-x: auto;
+  scrollbar-width: thin;
+}
+
+.qv-thumb-btn {
+  width: 52px;
+  height: 66px;
+  padding: 0;
+  border-radius: 6px;
+  overflow: hidden;
+  border: 1.5px solid transparent;
+  background: #EFECE6;
+  cursor: pointer;
+  flex-shrink: 0;
+  opacity: 0.7;
+  transition: opacity 0.15s ease, border-color 0.15s ease;
+}
+
+.qv-thumb-btn:hover,
+.qv-thumb-btn.active {
+  opacity: 1;
+  border-color: #161514;
+}
+
+.qv-thumb-btn img {
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  display: block;
 }
 
 .quickview-details {
@@ -2089,8 +2183,18 @@ h1, h2, h3, h4, .serif-font {
   }
 
   .quickview-media {
-    max-height: 320px;
+    max-height: none;
     min-height: auto;
+  }
+
+  .qv-main-stage {
+    min-height: 290px;
+    max-height: 360px;
+  }
+
+  .qv-thumb-btn {
+    width: 46px;
+    height: 58px;
   }
 }
 

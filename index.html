@@ -24,7 +24,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,300;0,400;0,500;0,600;1,300;1,400&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
   
   <!-- Stylesheet -->
-  <link rel="stylesheet" href="css/style.css?v=20261112_1">
+  <link rel="stylesheet" href="css/style.css?v=20261202_1">
   
   <style>
     /* CRITICAL ADMIN MODAL & SEPARATED CATALOG VIEW STYLES */
@@ -885,8 +885,14 @@
     <div class="quickview-modal-content">
       <button class="quickview-close-btn" id="quickviewClose" aria-label="Cerrar detalle">&times;</button>
       
-      <div class="quickview-media">
-        <img id="qvImage" src="" alt="Prenda Velve">
+      <div class="quickview-media" id="qvMediaWrap">
+        <div class="qv-main-stage">
+          <img id="qvImage" src="" alt="Prenda Velve">
+          <button type="button" class="qv-nav-btn qv-nav-prev" id="qvPrevBtn" aria-label="Foto anterior" style="display: none;">&#8249;</button>
+          <button type="button" class="qv-nav-btn qv-nav-next" id="qvNextBtn" aria-label="Foto siguiente" style="display: none;">&#8250;</button>
+          <span class="qv-gallery-counter" id="qvGalleryCounter" style="display: none;">1 / 1</span>
+        </div>
+        <div class="qv-thumbs-strip" id="qvThumbsStrip" style="display: none;"></div>
       </div>
 
       <div class="quickview-details">
@@ -1132,7 +1138,7 @@
 
   <!-- Scripts -->
   <script src="js/catalog-data.js?v=20261112_2"></script>
-  <script src="js/store.js?v=20261112_2"></script>
-  <script src="js/app.js?v=20261112_2"></script>
+  <script src="js/store.js?v=20261202_1"></script>
+  <script src="js/app.js?v=20261202_1"></script>
 </body>
 </html>

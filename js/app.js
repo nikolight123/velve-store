@@ -325,26 +325,43 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const colors = product.colors || [];
     const firstColor = colors[0] || { name: 'Natural', image: product.imagePrimary };
+    const getColImgs = (cObj) => {
+      if (window.VelveStore && window.VelveStore.getColorImages) {
+        return window.VelveStore.getColorImages(cObj, product.imagePrimary);
+      }
+      if (cObj && Array.isArray(cObj.images) && cObj.images.length) return cObj.images;
+      return [cObj?.image || product.imagePrimary];
+    };
+    const firstColorImgs = getColImgs(firstColor);
+    const firstPrimaryImg = firstColorImgs[0] || product.imagePrimary;
+    const firstSecondaryImg = firstColorImgs[1] || product.imageSecondary || firstPrimaryImg;
+
     const displayColors = colors.slice(0, 7);
     const extraCount = colors.length - displayColors.length;
     const sizeInfo = (window.VelveStore && window.VelveStore.getProductSizesInfo)
       ? window.VelveStore.getProductSizesInfo(product)
       : { summaryText: 'Cero Costuras', defaultSize: 'Talla Única (S a L)' };
 
-    const swatchesHtml = displayColors.map((c, idx) => `
+    const swatchesHtml = displayColors.map((c, idx) => {
+      const cImgs = getColImgs(c);
+      const cImg1 = cImgs[0] || product.imagePrimary;
+      const cImg2 = cImgs[1] || (idx === 0 ? (product.imageSecondary || cImg1) : cImg1);
+      return `
       <span class="swatch-btn ${idx === 0 ? 'active' : ''}" 
             style="${c.style || ('background-color: ' + c.hex + ';')}" 
-            title="${c.name}"
+            title="${c.name}${cImgs.length > 1 ? ` (${cImgs.length} fotos)` : ''}"
             data-color-name="${c.name}"
-            data-color-img="${c.image || product.imagePrimary}"></span>
-    `).join('') + (extraCount > 0 ? `<span class="swatch-more-tag" title="${colors.slice(7).map(c => c.name).join(', ')}">+${extraCount}</span>` : '');
+            data-color-img="${cImg1}"
+            data-color-img-secondary="${cImg2}"></span>
+    `;
+    }).join('') + (extraCount > 0 ? `<span class="swatch-more-tag" title="${colors.slice(7).map(c => c.name).join(', ')}">+${extraCount}</span>` : '');
 
     return `
-      <article class="product-card" data-product-id="${product.id}" data-selected-color="${firstColor.name}" data-selected-image="${firstColor.image}">
+      <article class="product-card" data-product-id="${product.id}" data-selected-color="${firstColor.name}" data-selected-image="${firstPrimaryImg}">
         <div class="product-media-wrap">
           ${badgeHtml}
-          <img class="product-img img-primary" src="${firstColor.image || product.imagePrimary}" alt="${product.name}" loading="lazy">
-          <img class="product-img img-secondary" src="${product.imageSecondary || firstColor.image || product.imagePrimary}" alt="${product.name} estilo secundario" loading="lazy">
+          <img class="product-img img-primary" src="${firstPrimaryImg}" alt="${product.name}" loading="lazy">
+          <img class="product-img img-secondary" src="${firstSecondaryImg}" alt="${product.name} estilo secundario" loading="lazy">
           
           <div class="product-hover-actions">
             <button class="quick-add-btn btn-quick-add" data-id="${product.id}">
@@ -542,6 +559,7 @@ document.addEventListener('DOMContentLoaded', () => {
     function applyColor(swatch) {
       const colorName = swatch.getAttribute('data-color-name');
       const colorImg = swatch.getAttribute('data-color-img');
+      const colorImgSec = swatch.getAttribute('data-color-img-secondary') || colorImg;
       if (!colorImg) return;
 
       swatches.forEach(s => s.classList.remove('active'));
@@ -555,10 +573,12 @@ document.addEventListener('DOMContentLoaded', () => {
       if (primaryImg && primaryImg.src !== colorImg) {
         primaryImg.classList.add('img-fade');
         primaryImg.src = colorImg;
-        if (secondaryImg) secondaryImg.src = colorImg;
+        if (secondaryImg) secondaryImg.src = colorImgSec;
         setTimeout(() => {
           primaryImg.classList.remove('img-fade');
         }, 180);
+      } else if (secondaryImg && colorImgSec) {
+        secondaryImg.src = colorImgSec;
       }
 
       card.dataset.selectedColor = colorName;
@@ -755,10 +775,114 @@ document.addEventListener('DOMContentLoaded', () => {
   };
 
   // -------------------------------------------------------------------------
-  // 8. Quick View Modal Mechanics with Dynamic Color Switch
+  // 8. Quick View Modal Mechanics with Dynamic Color Switch & Multi-Photo Gallery
   // -------------------------------------------------------------------------
   let selectedQvColor = null;
   let selectedQvImage = null;
+  let currentQvGallery = [];
+  let currentQvIndex = 0;
+
+  const qvPrevBtn = document.getElementById('qvPrevBtn');
+  const qvNextBtn = document.getElementById('qvNextBtn');
+  const qvGalleryCounter = document.getElementById('qvGalleryCounter');
+  const qvThumbsStrip = document.getElementById('qvThumbsStrip');
+  const qvMediaWrap = document.getElementById('qvMediaWrap');
+
+  function getQvColorGallery(product, colorName) {
+    const colors = product?.colors || [];
+    const match = colors.find(c => c.name.toLowerCase() === String(colorName || '').toLowerCase()) || colors[0];
+    if (window.VelveStore && window.VelveStore.getColorImages) {
+      return window.VelveStore.getColorImages(match, product?.imagePrimary);
+    }
+    if (match && Array.isArray(match.images) && match.images.length) return match.images;
+    return [match?.image || product?.imagePrimary].filter(Boolean);
+  }
+
+  function renderQvGalleryImage(index, animate = true) {
+    if (!currentQvGallery.length) return;
+    const len = currentQvGallery.length;
+    currentQvIndex = ((index % len) + len) % len;
+    const targetSrc = currentQvGallery[currentQvIndex];
+    selectedQvImage = currentQvGallery[0];
+
+    if (qvImage && targetSrc) {
+      if (animate) {
+        qvImage.style.opacity = '0.35';
+        qvImage.src = targetSrc;
+        setTimeout(() => { qvImage.style.opacity = '1'; }, 160);
+      } else {
+        qvImage.src = targetSrc;
+        qvImage.style.opacity = '1';
+      }
+    }
+
+    const hasMultiple = len > 1;
+    if (qvPrevBtn) qvPrevBtn.style.display = hasMultiple ? 'inline-flex' : 'none';
+    if (qvNextBtn) qvNextBtn.style.display = hasMultiple ? 'inline-flex' : 'none';
+    if (qvGalleryCounter) {
+      qvGalleryCounter.style.display = hasMultiple ? 'inline-block' : 'none';
+      qvGalleryCounter.textContent = `${currentQvIndex + 1} / ${len}`;
+    }
+
+    if (qvThumbsStrip) {
+      if (!hasMultiple) {
+        qvThumbsStrip.style.display = 'none';
+        qvThumbsStrip.innerHTML = '';
+      } else {
+        qvThumbsStrip.style.display = 'flex';
+        qvThumbsStrip.innerHTML = currentQvGallery.map((url, idx) => `
+          <button type="button" class="qv-thumb-btn ${idx === currentQvIndex ? 'active' : ''}" data-gal-idx="${idx}" aria-label="Ver foto ${idx + 1}">
+            <img src="${url}" alt="${selectedQvColor || 'Prenda'} ángulo ${idx + 1}">
+          </button>
+        `).join('');
+
+        qvThumbsStrip.querySelectorAll('.qv-thumb-btn').forEach(btn => {
+          btn.addEventListener('click', () => {
+            const idx = Number(btn.getAttribute('data-gal-idx'));
+            renderQvGalleryImage(idx, true);
+          });
+        });
+      }
+    }
+  }
+
+  if (qvPrevBtn) {
+    qvPrevBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderQvGalleryImage(currentQvIndex - 1, true);
+    });
+  }
+  if (qvNextBtn) {
+    qvNextBtn.addEventListener('click', (e) => {
+      e.stopPropagation();
+      renderQvGalleryImage(currentQvIndex + 1, true);
+    });
+  }
+
+  // Mobile swipe support inside Quick View gallery
+  if (qvMediaWrap) {
+    let qvTouchStartX = 0;
+    qvMediaWrap.addEventListener('touchstart', (e) => {
+      if (e.touches && e.touches.length === 1) {
+        qvTouchStartX = e.touches[0].clientX;
+      }
+    }, { passive: true });
+    qvMediaWrap.addEventListener('touchend', (e) => {
+      if (currentQvGallery.length <= 1 || !e.changedTouches || !e.changedTouches.length) return;
+      const dx = e.changedTouches[0].clientX - qvTouchStartX;
+      if (Math.abs(dx) > 40) {
+        renderQvGalleryImage(dx < 0 ? currentQvIndex + 1 : currentQvIndex - 1, true);
+      }
+    }, { passive: true });
+  }
+
+  // Keyboard arrow navigation when Quick View is open
+  document.addEventListener('keydown', (e) => {
+    if (!quickviewBackdrop || !quickviewBackdrop.classList.contains('open')) return;
+    if (currentQvGallery.length <= 1) return;
+    if (e.key === 'ArrowLeft') renderQvGalleryImage(currentQvIndex - 1, true);
+    if (e.key === 'ArrowRight') renderQvGalleryImage(currentQvIndex + 1, true);
+  });
 
   function openQuickView(product, initialColor = null, initialImage = null) {
     currentQvProduct = product;
@@ -768,9 +892,14 @@ document.addEventListener('DOMContentLoaded', () => {
     const firstColor = colors[0] || { name: 'Natural', image: product.imagePrimary };
 
     selectedQvColor = initialColor || firstColor.name;
-    selectedQvImage = initialImage || firstColor.image || product.imagePrimary;
+    currentQvGallery = getQvColorGallery(product, selectedQvColor);
+    if (initialImage && !currentQvGallery.includes(initialImage)) {
+      currentQvGallery = [initialImage, ...currentQvGallery];
+    }
+    selectedQvImage = currentQvGallery[0] || initialImage || product.imagePrimary;
 
-    qvImage.src = selectedQvImage;
+    renderQvGalleryImage(0, false);
+
     qvCategory.textContent = product.category;
     qvTitle.textContent = product.name;
     qvPrice.textContent = formatMoney(product.price);
@@ -783,13 +912,16 @@ document.addEventListener('DOMContentLoaded', () => {
     if (qvColorNameEl) qvColorNameEl.textContent = selectedQvColor;
 
     if (qvSwatchesContainer) {
-      qvSwatchesContainer.innerHTML = colors.map(c => `
+      qvSwatchesContainer.innerHTML = colors.map(c => {
+        const cImgs = getQvColorGallery(product, c.name);
+        return `
         <span class="swatch-btn ${c.name === selectedQvColor ? 'active' : ''}" 
               style="${c.style || ('background-color: ' + c.hex + ';')}; width: 22px; height: 22px;" 
-              title="${c.name}"
+              title="${c.name}${cImgs.length > 1 ? ` (${cImgs.length} fotos)` : ''}"
               data-color-name="${c.name}"
-              data-color-img="${c.image}"></span>
-      `).join('');
+              data-color-img="${cImgs[0] || c.image}"></span>
+      `;
+      }).join('');
 
       qvSwatchesContainer.querySelectorAll('.swatch-btn').forEach(swatch => {
         swatch.addEventListener('click', () => {
@@ -797,14 +929,11 @@ document.addEventListener('DOMContentLoaded', () => {
           swatch.classList.add('active');
 
           selectedQvColor = swatch.getAttribute('data-color-name');
-          selectedQvImage = swatch.getAttribute('data-color-img');
+          currentQvGallery = getQvColorGallery(product, selectedQvColor);
+          selectedQvImage = currentQvGallery[0] || swatch.getAttribute('data-color-img');
 
           if (qvColorNameEl) qvColorNameEl.textContent = selectedQvColor;
-          if (qvImage && selectedQvImage) {
-            qvImage.style.opacity = '0.35';
-            qvImage.src = selectedQvImage;
-            setTimeout(() => { qvImage.style.opacity = '1'; }, 180);
-          }
+          renderQvGalleryImage(0, true);
         });
       });
     }

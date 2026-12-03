@@ -9,12 +9,12 @@
   <link rel="icon" type="image/svg+xml" href="assets/icons/favicon.svg?v=20261112_1">
   <link rel="apple-touch-icon" href="assets/icons/favicon.png?v=20261112_1">
   
-  <!-- Google Fonts: Cormorant Garamond, Montserrat, Playfair Display -->
+  <!-- Google Fonts: Playfair Display (VELVE Didone), Inter (UI), JetBrains Mono (Figures/SKUs) -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;1,400&family=Montserrat:wght@300;400;500;600;700&family=Playfair+Display:ital,wght@0,400;0,500;0,600;1,400&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&family=Playfair+Display:wght@400;500;600&display=swap" rel="stylesheet">
   
-  <link rel="stylesheet" href="css/admin.css?v=20261112_1">
+  <link rel="stylesheet" href="css/admin.css?v=20261202_1">
   <style>
     /* CRITICAL ADMIN SECURITY GATE STYLES (Always rendered) */
     .admin-gate-overlay {
@@ -75,9 +75,9 @@
     <div class="admin-gate-card">
       <div class="gate-header">
         <img src="assets/icons/logo-monogram.png?v=20261112_1" alt="" class="gate-sprout-icon" style="object-fit: contain; width: 44px; height: 42px; margin: 0 auto 0.65rem;" aria-hidden="true">
-        <span class="gate-badge">ACCESO PROTEGIDO</span>
+        <span class="gate-badge">Acceso protegido</span>
         <h2 id="gateTitle" class="gate-title">Administración VELVE</h2>
-        <p class="gate-subtitle">Ingresa tus credenciales autorizadas para desbloquear el panel de control, catálogo e inventario.</p>
+        <p class="gate-subtitle">Ingresa tus credenciales para gestionar el catálogo, inventario y pedidos.</p>
       </div>
 
       <form id="adminGateForm" class="gate-form" novalidate>
@@ -165,67 +165,67 @@
     </div>
 
     <nav class="sidebar-nav">
-      <span class="nav-section-label">Diseño & Contenido</span>
+      <span class="nav-section-label">Diseño y contenido</span>
       
       <button class="sidebar-tab-btn active" data-tab="tab-designer">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-          <circle cx="12" cy="12" r="10"></circle>
-          <path d="M12 2a14.5 14.5 0 0 0 0 20 14.5 14.5 0 0 0 0-20"></path>
-          <path d="M2 12h20"></path>
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
+          <rect x="3" y="3" width="18" height="18" rx="2"></rect>
+          <line x1="3" y1="9" x2="21" y2="9"></line>
+          <line x1="9" y1="21" x2="9" y2="9"></line>
         </svg>
-        <span>Modo Diseñador (CMS)</span>
+        <span>Editor visual</span>
       </button>
 
-      <span class="nav-section-label">Comercio & Operaciones</span>
+      <span class="nav-section-label">Comercio y operación</span>
 
       <button class="sidebar-tab-btn" data-tab="tab-catalog">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
           <path d="M6 2L3 6v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2V6l-3-4z"></path>
           <line x1="3" y1="6" x2="21" y2="6"></line>
           <path d="M16 10a4 4 0 0 1-8 0"></path>
         </svg>
-        <span>Catálogo & Inventarios</span>
+        <span>Catálogo e inventario</span>
       </button>
 
       <button class="sidebar-tab-btn" data-tab="tab-sales">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
           <line x1="12" y1="20" x2="12" y2="10"></line>
           <line x1="18" y1="20" x2="18" y2="4"></line>
           <line x1="6" y1="20" x2="6" y2="16"></line>
         </svg>
-        <span>Control de Ventas</span>
+        <span>Ventas y pedidos</span>
       </button>
 
       <button class="sidebar-tab-btn" data-tab="tab-settings">
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
           <circle cx="12" cy="12" r="3"></circle>
           <path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 0 1 0 2.83 2 2 0 0 1-2.83 0l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-2 2 2 2 0 0 1-2-2v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 0 1-2.83 0 2 2 0 0 1 0-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1-2-2 2 2 0 0 1 2-2h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 0 1 0-2.83 2 2 0 0 1 2.83 0l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 2-2 2 2 0 0 1 2 2v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 0 1 2.83 0 2 2 0 0 1 0 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 2 2 2 2 0 0 1-2 2h-.09a1.65 1.65 0 0 0-1.51 1z"></path>
         </svg>
-        <span>Ajustes & Parámetros</span>
+        <span>Ajustes y nube</span>
       </button>
     </nav>
 
     <div class="sidebar-footer">
       <a href="index.html" class="btn-view-store" target="_blank" title="Abrir tienda en vivo">
-        <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
           <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"></path>
           <polyline points="15 3 21 3 21 9"></polyline>
           <line x1="10" y1="14" x2="21" y2="3"></line>
         </svg>
-        <span>Ver Tienda Velve &rarr;</span>
+        <span>Ver tienda</span>
       </a>
 
-      <button id="btnAdminSidebarLogout" class="admin-btn admin-btn-secondary" style="width: 100%; justify-content: center; font-size: 0.72rem; margin-bottom: 0.45rem; background: rgba(255,255,255,0.06); color: #F9F8F6; border: 1px solid rgba(255,255,255,0.12);">
-        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+      <button id="btnAdminSidebarLogout" class="admin-btn admin-btn-secondary" style="width: 100%; justify-content: center; font-size: 0.76rem; background: rgba(255,255,255,0.06); color: #FAF8F5; border: 1px solid rgba(255,255,255,0.12);">
+        <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
           <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
           <polyline points="16 17 21 12 16 7"></polyline>
           <line x1="21" y1="12" x2="9" y2="12"></line>
         </svg>
-        <span>Cerrar Sesión</span>
+        <span>Cerrar sesión</span>
       </button>
 
-      <button id="btnResetDefaults" class="admin-btn admin-btn-danger" style="width: 100%; justify-content: center; font-size: 0.72rem;">
-        Restablecer Fábrica
+      <button id="btnResetDefaults" class="admin-btn admin-btn-danger" style="width: 100%; justify-content: center; font-size: 0.74rem; border-color: rgba(229, 72, 77, 0.35); color: #f4a4a6;">
+        Restablecer fábrica
       </button>
     </div>
   </aside>
@@ -240,23 +240,23 @@
       <div class="topbar-breadcrumbs">
         <span>Velve Studio</span>
         <span>/</span>
-        <strong id="topbarCurrentSection">Modo Diseñador (CMS)</strong>
+        <strong id="topbarCurrentSection">Editor visual</strong>
       </div>
 
       <div class="topbar-actions">
         <button id="btnSimulateSale" class="admin-btn admin-btn-secondary" title="Genera un pedido simulado para probar el flujo de ventas">
-          + Simular Venta
+          Simular venta
         </button>
         <button id="btnSaveAllConfig" class="admin-btn admin-btn-primary">
-          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+          <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
             <path d="M19 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h11l5 5v11a2 2 0 0 1-2 2z"></path>
             <polyline points="17 21 17 13 7 13 7 21"></polyline>
             <polyline points="7 3 7 8 15 8"></polyline>
           </svg>
-          Guardar Cambios
+          <span>Guardar cambios</span>
         </button>
-        <button id="btnAdminTopbarLogout" class="admin-btn admin-btn-secondary" title="Cerrar sesión de administración" style="border-color: rgba(232, 180, 192, 0.35);">
-          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+        <button id="btnAdminTopbarLogout" class="admin-btn admin-btn-secondary" title="Cerrar sesión de administración">
+          <svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round">
             <path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"></path>
             <polyline points="16 17 21 12 16 7"></polyline>
             <line x1="21" y1="12" x2="9" y2="12"></line>
@@ -321,8 +321,8 @@
                   <div class="image-selector-actions">
                     <input type="text" id="cfgHeroImage" class="form-input" placeholder="Ruta o URL de imagen">
                     <div class="quick-gallery-chips" style="align-items: center;">
-                      <label class="file-upload-btn" style="padding: 0.25rem 0.6rem; font-size: 0.68rem;">
-                        <span>📁 Subir desde PC</span>
+                      <label class="file-upload-btn" style="padding: 0.3rem 0.65rem; font-size: 0.72rem;">
+                        <span>Subir desde PC</span>
                         <input type="file" accept="image/*" class="pm-file-input" data-target-url="cfgHeroImage" data-target-img="previewHeroImg" style="display: none;">
                       </label>
                       <span style="font-size: 0.68rem; color: var(--admin-text-muted); align-self: center;">Galería:</span>
@@ -375,8 +375,8 @@
                   <div class="image-selector-actions">
                     <input type="text" id="cfgValueImage" class="form-input" placeholder="Ruta o URL de textura">
                     <div class="quick-gallery-chips" style="align-items: center;">
-                      <label class="file-upload-btn" style="padding: 0.25rem 0.6rem; font-size: 0.68rem;">
-                        <span>📁 Subir desde PC</span>
+                      <label class="file-upload-btn" style="padding: 0.3rem 0.65rem; font-size: 0.72rem;">
+                        <span>Subir desde PC</span>
                         <input type="file" accept="image/*" class="pm-file-input" data-target-url="cfgValueImage" data-target-img="previewValueImg" style="display: none;">
                       </label>
                       <button type="button" class="chip-img-select" data-target="cfgValueImage" data-path="assets/images/fabric_texture.jpg">Textura Rib Hueso</button>
@@ -397,7 +397,7 @@
               </div>
 
               <div style="border-top: 1px solid var(--border-subtle); padding-top: 1rem; margin-top: 1rem;">
-                <h4 style="font-size: 0.8rem; text-transform: uppercase; margin-bottom: 0.75rem; color: var(--accent-wine);">Pilares de Marca:</h4>
+                <h4 style="font-size: 0.82rem; font-weight: 600; margin-bottom: 0.75rem; color: var(--admin-text-primary);">Pilares de marca</h4>
                 
                 <div class="form-group">
                   <label class="form-label" for="cfgPillar1Title">Pilar 01 — Título</label>
@@ -510,16 +510,16 @@
                   <img id="simHeroImg" src="assets/images/hero_model.jpg" alt="Sim Hero">
                   <div class="mock-overlay"></div>
                   <div class="sim-hero-content">
-                    <span id="simHeroBadge" style="font-size: 0.6rem; letter-spacing: 0.15em; text-transform: uppercase; background: rgba(255,255,255,0.2); padding: 0.2rem 0.5rem; border-radius: 99px;">NUEVA COLECCIÓN</span>
+                    <span id="simHeroBadge" style="font-size: 0.62rem; letter-spacing: 0.08em; background: rgba(255,255,255,0.2); padding: 0.2rem 0.55rem; border-radius: 6px;">Nueva colección</span>
                     <h4 id="simHeroTitle" style="font-family: var(--font-serif); font-size: 1.25rem; margin: 0.6rem 0 0.4rem 0; line-height: 1.2;">Comodidad que transita contigo.</h4>
                     <p id="simHeroSub" style="font-size: 0.65rem; opacity: 0.9; max-width: 260px; margin: 0 auto 0.8rem auto;">Prendas sin costuras diseñadas para fundirse con tu cuerpo.</p>
-                    <button id="simHeroCta" style="background-color: var(--accent-wine); color: #fff; font-size: 0.65rem; padding: 0.4rem 0.8rem; border-radius: 2px;">Descubre la Colección</button>
+                    <button id="simHeroCta" style="background-color: var(--accent-wine); color: #fff; font-size: 0.65rem; padding: 0.4rem 0.8rem; border-radius: 4px;">Descubre la Colección</button>
                   </div>
                 </div>
 
                 <!-- Mock Split Value -->
-                <div style="background-color: #FFFFFF; padding: 1rem; border-radius: 4px; border: 1px solid rgba(0,0,0,0.06); margin-bottom: 1rem;">
-                  <span style="font-size: 0.6rem; color: #5A4634; text-transform: uppercase; letter-spacing: 0.1em; font-weight: 600;">La Esencia Velve</span>
+                <div style="background-color: #FFFFFF; padding: 1rem; border-radius: 8px; border: 1px solid rgba(0,0,0,0.06); margin-bottom: 1rem;">
+                  <span style="font-size: 0.68rem; color: #4A3B32; font-weight: 600;">La esencia Velve</span>
                   <h5 id="simValueTitle" style="font-family: var(--font-serif); font-size: 1rem; margin: 0.2rem 0 0.4rem 0;">Cero fricción. Máxima clase.</h5>
                   <p id="simValueLead" style="font-size: 0.68rem; color: #666; line-height: 1.4;">La mujer Velve no negocia el confort por la sofisticación.</p>
                 </div>
@@ -545,23 +545,26 @@
         <div class="pane-header" style="flex-wrap: wrap; gap: 1rem;">
           <div>
             <h2 class="pane-title">
-              Gestión de Catálogo & Inventarios
-              <span class="velve-tooltip" tabindex="0" data-tip="Desde este estudio puedes crear publicaciones paso a paso (foto por foto con variaciones de color), subir lotes de fotos desde tu PC o importar un archivo Excel/CSV/JSON masivo.">?</span>
+              Catálogo e inventario
+              <span class="velve-tooltip" tabindex="0" data-tip="Crea publicaciones paso a paso, agrega múltiples fotos por cada color o importa un archivo CSV/JSON masivo.">?</span>
             </h2>
-            <p class="pane-subtitle">Ingresa paulatinamente tus prendas Velve con sus variaciones de color, fotos propias y existencias por talla.</p>
+            <p class="pane-subtitle">Gestiona tus prendas, galerías por color, tallas y existencias en tiempo real.</p>
           </div>
-          <div style="display: flex; flex-wrap: wrap; gap: 0.6rem; align-items: center;">
-            <button type="button" id="btnToggleOnboardingGuide" class="admin-btn admin-btn-secondary" style="font-size: 0.74rem; padding: 0.55rem 0.9rem;" title="Mostrar u ocultar la guía paso a paso">
-              💡 Guía Paso a Paso
+          <div style="display: flex; flex-wrap: wrap; gap: 0.5rem; align-items: center;">
+            <button type="button" id="btnToggleOnboardingGuide" class="admin-btn admin-btn-secondary" title="Mostrar u ocultar la guía paso a paso">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"></path><line x1="12" y1="17" x2="12.01" y2="17"></line></svg>
+              <span>Guía rápida</span>
             </button>
-            <button type="button" id="btnOpenPhotoBatchModal" class="admin-btn admin-btn-secondary" style="font-size: 0.74rem; padding: 0.55rem 0.95rem; border-color: var(--accent-sand); background: #FFFFFF;">
-              📸 Subir Lote Foto por Foto
+            <button type="button" id="btnOpenPhotoBatchModal" class="admin-btn admin-btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="18" height="18" rx="2" ry="2"></rect><circle cx="8.5" cy="8.5" r="1.5"></circle><polyline points="21 15 16 10 5 21"></polyline></svg>
+              <span>Lote de fotos</span>
             </button>
-            <button type="button" id="btnOpenBulkUploadModal" class="admin-btn admin-btn-secondary" style="font-size: 0.74rem; padding: 0.55rem 0.95rem; border-color: var(--accent-espresso); color: var(--accent-espresso); background: #FFFFFF;">
-              📥 Carga Masiva (CSV / Excel / JSON)
+            <button type="button" id="btnOpenBulkUploadModal" class="admin-btn admin-btn-secondary">
+              <svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              <span>Importar CSV / JSON</span>
             </button>
-            <button type="button" id="btnOpenNewProductModal" class="admin-btn admin-btn-primary" style="padding: 0.6rem 1.15rem;">
-              + Nueva Publicación (Paso a Paso)
+            <button type="button" id="btnOpenNewProductModal" class="admin-btn admin-btn-primary">
+              + Nueva prenda
             </button>
           </div>
         </div>
@@ -569,22 +572,22 @@
         <!-- Interactive Guided Onboarding Assistant & Tooltip Tour -->
         <div class="catalog-onboarding-banner" id="catalogOnboardingGuide">
           <div class="onboarding-header">
-            <div style="display: flex; align-items: center; gap: 0.6rem;">
-              <img src="assets/icons/logo-monogram.png?v=20261112_1" alt="" style="width: 26px; height: 26px; object-fit: contain;">
+            <div style="display: flex; align-items: center; gap: 0.75rem;">
+              <img src="assets/icons/logo-monogram.png?v=20261112_1" alt="" style="width: 24px; height: 24px; object-fit: contain;">
               <div>
-                <h3 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--admin-text-primary); margin: 0;">
-                  Asistente Guiado de Publicación VELVE — ¿Cómo deseas ingresar tus prendas?
+                <h3 style="font-family: var(--font-serif); font-size: 1.1rem; font-weight: 500; color: var(--admin-text-primary); margin: 0;">
+                  Opciones de carga de inventario
                 </h3>
-                <p style="font-size: 0.76rem; color: var(--admin-text-secondary); margin: 2px 0 0 0;">
-                  Pasa el cursor sobre los iconos <strong>(?)</strong> en cualquier campo para ver recomendaciones de formato, medidas e instrucciones.
+                <p style="font-size: 0.78rem; color: var(--admin-text-secondary); margin: 2px 0 0 0;">
+                  Toca los iconos <strong>(?)</strong> en cualquier campo para ver recomendaciones de formato. Puedes subir varias fotos por cada color.
                 </p>
               </div>
             </div>
-            <div style="display: flex; gap: 0.5rem; align-items: center;">
-              <button type="button" id="btnClearAllInventory" class="admin-btn admin-btn-danger" style="font-size: 0.7rem; padding: 0.38rem 0.75rem;" title="Elimina todas las referencias actuales para dejar el inventario en 0">
-                🗑️ Vaciar Todo el Inventario
+            <div style="display: flex; gap: 0.6rem; align-items: center;">
+              <button type="button" id="btnClearAllInventory" class="admin-btn admin-btn-danger" style="font-size: 0.74rem; padding: 0.4rem 0.75rem;" title="Elimina todas las referencias actuales para dejar el inventario en 0">
+                Vaciar inventario
               </button>
-              <button type="button" id="btnHideOnboardingGuide" style="background: none; border: none; font-size: 0.75rem; color: var(--admin-text-muted); cursor: pointer; text-decoration: underline;">
+              <button type="button" id="btnHideOnboardingGuide" style="background: none; border: none; font-size: 0.76rem; color: var(--admin-text-muted); cursor: pointer; text-decoration: underline;">
                 Ocultar guía
               </button>
             </div>
@@ -595,18 +598,18 @@
             <div class="onboarding-step-card">
               <div>
                 <span class="step-num-pill">
-                  Opción 1 &bull; Recomendado 1 a 1
-                  <span class="velve-tooltip" tabindex="0" data-tip="Abre un asistente dividido en 3 pasos cortos con vista previa en vivo. Te permite subir la foto de portada, la foto hover y agregar cada variación de color con su propia foto y stock.">?</span>
+                  Opción 1 &middot; Paso a paso
+                  <span class="velve-tooltip" tabindex="0" data-tip="Asistente en 3 pasos con vista previa en vivo. Permite subir múltiples fotos por cada color y definir tallas y existencias.">?</span>
                 </span>
-                <h4 style="font-family: var(--font-serif); font-size: 1.05rem; margin: 0.45rem 0 0.25rem 0;">
-                  Publicación Paulatina (Paso a Paso)
+                <h4 style="font-family: var(--font-serif); font-size: 1.05rem; font-weight: 500; margin: 0.5rem 0 0.25rem 0;">
+                  Publicación individual guiada
                 </h4>
-                <p style="font-size: 0.76rem; color: var(--admin-text-secondary); line-height: 1.45;">
-                  Ingresa una prenda a la vez en 3 pasos guiados: <strong>1. Datos y precio</strong>, <strong>2. Fotos principales</strong> y <strong>3. Variaciones de color foto por foto + tallas</strong>.
+                <p style="font-size: 0.78rem; color: var(--admin-text-secondary); line-height: 1.5;">
+                  Ingresa una prenda a la vez en 3 pasos: <strong>datos y precio</strong>, <strong>portada</strong> y <strong>variaciones de color con múltiples fotos</strong>.
                 </p>
               </div>
-              <button type="button" id="btnGuideStartWizard" class="admin-btn admin-btn-primary" style="width: 100%; justify-content: center; font-size: 0.74rem; padding: 0.5rem;">
-                + Iniciar Publicación Guiada
+              <button type="button" id="btnGuideStartWizard" class="admin-btn admin-btn-primary" style="width: 100%; justify-content: center;">
+                + Crear prenda guiada
               </button>
             </div>
 
@@ -614,18 +617,18 @@
             <div class="onboarding-step-card">
               <div>
                 <span class="step-num-pill">
-                  Opción 2 &bull; Ágil desde tu PC
-                  <span class="velve-tooltip" tabindex="0" data-tip="Selecciona 2, 5 o 15 fotos de tu computador al mismo tiempo. Puedes agruparlas como distintos colores de una misma prenda o crear una publicación por cada foto.">?</span>
+                  Opción 2 &middot; Desde tu PC
+                  <span class="velve-tooltip" tabindex="0" data-tip="Selecciona varias fotos a la vez. Si varias fotos llevan el mismo nombre de color, se agrupan automáticamente como galería de ese color.">?</span>
                 </span>
-                <h4 style="font-family: var(--font-serif); font-size: 1.05rem; margin: 0.45rem 0 0.25rem 0;">
-                  Creador Rápido Foto por Foto
+                <h4 style="font-family: var(--font-serif); font-size: 1.05rem; font-weight: 500; margin: 0.5rem 0 0.25rem 0;">
+                  Creador por lote de fotos
                 </h4>
-                <p style="font-size: 0.76rem; color: var(--admin-text-secondary); line-height: 1.45;">
-                  Arrastra varias fotos desde tu computador y elige si son <strong>variaciones de color de una misma prenda</strong> o <strong>múltiples prendas distintas</strong> para editarlas en serie.
+                <p style="font-size: 0.78rem; color: var(--admin-text-secondary); line-height: 1.5;">
+                  Carga múltiples imágenes desde tu PC y agrúpalas como <strong>colores y ángulos de una prenda</strong> o como <strong>prendas independientes</strong>.
                 </p>
               </div>
-              <button type="button" id="btnGuideStartPhotoBatch" class="admin-btn admin-btn-secondary" style="width: 100%; justify-content: center; font-size: 0.74rem; padding: 0.5rem; border-color: var(--accent-wine); color: var(--accent-wine);">
-                📸 Subir Fotos en Serie
+              <button type="button" id="btnGuideStartPhotoBatch" class="admin-btn admin-btn-secondary" style="width: 100%; justify-content: center;">
+                Subir fotos en serie
               </button>
             </div>
 
@@ -633,18 +636,18 @@
             <div class="onboarding-step-card">
               <div>
                 <span class="step-num-pill">
-                  Opción 3 &bull; Catálogo Completo
-                  <span class="velve-tooltip" tabindex="0" data-tip="Descarga la plantilla CSV (compatible con Excel y Google Sheets) o JSON. Si repites el mismo SKU en varias filas con distinto color y foto, el sistema crea automáticamente las variaciones.">?</span>
+                  Opción 3 &middot; Catálogo completo
+                  <span class="velve-tooltip" tabindex="0" data-tip="Descarga la plantilla CSV (Excel) o JSON. Puedes separar múltiples fotos de un color con '|' o repetir el SKU y color en varias filas.">?</span>
                 </span>
-                <h4 style="font-family: var(--font-serif); font-size: 1.05rem; margin: 0.45rem 0 0.25rem 0;">
-                  Carga Masiva con Plantilla (CSV / JSON)
+                <h4 style="font-family: var(--font-serif); font-size: 1.05rem; font-weight: 500; margin: 0.5rem 0 0.25rem 0;">
+                  Carga masiva CSV / JSON
                 </h4>
-                <p style="font-size: 0.76rem; color: var(--admin-text-secondary); line-height: 1.45;">
-                  Descarga nuestro formato sugerido con instrucciones detalladas, llénalo en Excel con todas tus referencias y variaciones, y cárgalo en un clic.
+                <p style="font-size: 0.78rem; color: var(--admin-text-secondary); line-height: 1.5;">
+                  Descarga la plantilla sugerida, completa tus referencias y variaciones en Excel e impórtalas en un clic.
                 </p>
               </div>
-              <button type="button" id="btnGuideStartBulk" class="admin-btn admin-btn-secondary" style="width: 100%; justify-content: center; font-size: 0.74rem; padding: 0.5rem;">
-                📥 Ver Instrucciones y Plantillas
+              <button type="button" id="btnGuideStartBulk" class="admin-btn admin-btn-secondary" style="width: 100%; justify-content: center;">
+                Ver plantillas e importar
               </button>
             </div>
           </div>
@@ -796,28 +799,28 @@
               <line x1="0" y1="90" x2="800" y2="90" stroke="#EFECE6" stroke-width="1" stroke-dasharray="4"/>
               <line x1="0" y1="140" x2="800" y2="140" stroke="#EFECE6" stroke-width="1"/>
               
-              <!-- Bars -->
+              <!-- Bars (VELVE Warm Palette: Raw Cashmere, Deep Espresso, Obsidian Velvet) -->
               <!-- Lun -->
-              <rect x="50" y="80" width="45" height="60" rx="3" fill="#EAE5DE"/>
-              <text x="72" y="155" font-size="11" fill="#888" text-anchor="middle">Lun</text>
+              <rect x="50" y="80" width="45" height="60" rx="4" fill="#D8D0C5"/>
+              <text x="72" y="155" font-size="11" fill="#7b7266" text-anchor="middle">Lun</text>
               <!-- Mar -->
-              <rect x="160" y="60" width="45" height="80" rx="3" fill="#EAE5DE"/>
-              <text x="182" y="155" font-size="11" fill="#888" text-anchor="middle">Mar</text>
+              <rect x="160" y="60" width="45" height="80" rx="4" fill="#D8D0C5"/>
+              <text x="182" y="155" font-size="11" fill="#7b7266" text-anchor="middle">Mar</text>
               <!-- Mie -->
-              <rect x="270" y="95" width="45" height="45" rx="3" fill="#EAE5DE"/>
-              <text x="292" y="155" font-size="11" fill="#888" text-anchor="middle">Mié</text>
+              <rect x="270" y="95" width="45" height="45" rx="4" fill="#D8D0C5"/>
+              <text x="292" y="155" font-size="11" fill="#7b7266" text-anchor="middle">Mié</text>
               <!-- Jue -->
-              <rect x="380" y="30" width="45" height="110" rx="3" fill="#5A4634"/>
-              <text x="402" y="155" font-size="11" fill="#888" text-anchor="middle">Jue</text>
+              <rect x="380" y="30" width="45" height="110" rx="4" fill="#4A3B32"/>
+              <text x="402" y="155" font-size="11" fill="#7b7266" text-anchor="middle">Jue</text>
               <!-- Vie -->
-              <rect x="490" y="45" width="45" height="95" rx="3" fill="#EAE5DE"/>
-              <text x="512" y="155" font-size="11" fill="#888" text-anchor="middle">Vie</text>
+              <rect x="490" y="45" width="45" height="95" rx="4" fill="#D8D0C5"/>
+              <text x="512" y="155" font-size="11" fill="#7b7266" text-anchor="middle">Vie</text>
               <!-- Sab -->
-              <rect x="600" y="15" width="45" height="125" rx="3" fill="#5B2C38"/>
-              <text x="622" y="155" font-size="11" fill="#5B2C38" font-weight="600" text-anchor="middle">Sáb (Pico)</text>
+              <rect x="600" y="15" width="45" height="125" rx="4" fill="#161514"/>
+              <text x="622" y="155" font-size="11" fill="#161514" font-weight="600" text-anchor="middle">Sáb</text>
               <!-- Dom -->
-              <rect x="710" y="55" width="45" height="85" rx="3" fill="#5B2C38" fill-opacity="0.8"/>
-              <text x="732" y="155" font-size="11" fill="#888" text-anchor="middle">Dom</text>
+              <rect x="710" y="55" width="45" height="85" rx="4" fill="#B69B84"/>
+              <text x="732" y="155" font-size="11" fill="#7b7266" text-anchor="middle">Dom</text>
             </svg>
           </div>
         </div>
@@ -934,45 +937,46 @@
             <div class="editor-card-header" style="flex-wrap: wrap; gap: 0.75rem;">
               <div>
                 <h3 class="editor-card-title">
-                  ☁️ Base de Datos en la Nube (Supabase Gratis) &amp; Salida a Vercel
-                  <span class="velve-tooltip" tabindex="0" data-tip="Conecta tu tienda a Supabase (Plan Gratuito) para que todos los anuncios, fotos y pedidos se guarden en internet y sean visibles desde cualquier celular o computador en Vercel.">?</span>
+                  <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.65" stroke-linecap="round" stroke-linejoin="round"><path d="M18 10h-1.26A8 8 0 1 0 9 20h9a5 5 0 0 0 0-10z"></path></svg>
+                  <span>Base de datos en la nube (Supabase) y Vercel</span>
+                  <span class="velve-tooltip" tabindex="0" data-tip="Conecta tu tienda a Supabase para que todos los anuncios, galerías de fotos y pedidos se guarden en la nube y sean visibles desde cualquier dispositivo en Vercel.">?</span>
                 </h3>
-                <p style="font-size: 0.76rem; color: var(--admin-text-secondary); margin-top: 0.2rem;">
-                  Sincroniza tu catálogo limpio en punto cero y optimiza automáticamente cada fotografía en formato WebP ligero.
+                <p style="font-size: 0.78rem; color: var(--admin-text-secondary); margin-top: 0.25rem;">
+                  Sincroniza tu catálogo y optimiza automáticamente cada fotografía en formato WebP ligero.
                 </p>
               </div>
-              <span id="supabaseStatusBadge" class="status-badge low-stock">Modo Local (Sin conectar)</span>
+              <span id="supabaseStatusBadge" class="status-badge low-stock">Modo local</span>
             </div>
 
             <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 1.25rem; margin-bottom: 1rem;">
               <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" for="supabaseUrlInput">
                   Project URL de Supabase
-                  <span class="velve-tooltip" tabindex="0" data-tip="La encuentras en tu panel de Supabase en Project Settings -> API -> Project URL (ej. https://xyzcompany.supabase.co).">?</span>
+                  <span class="velve-tooltip" tabindex="0" data-tip="La encuentras en tu panel de Supabase en Project Settings -> Data API (ej. https://xyzcompany.supabase.co).">?</span>
                 </label>
                 <input type="url" id="supabaseUrlInput" class="form-input" placeholder="https://tu-proyecto.supabase.co">
               </div>
 
               <div class="form-group" style="margin-bottom: 0;">
                 <label class="form-label" for="supabaseAnonKeyInput">
-                  API Key Pública (anon / public)
-                  <span class="velve-tooltip" tabindex="0" data-tip="La encuentras en Project Settings -> API -> Project API keys -> anon public. Es segura para usar en el navegador junto con las políticas RLS.">?</span>
+                  API Key pública (Publishable / anon)
+                  <span class="velve-tooltip" tabindex="0" data-tip="La encuentras en Project Settings -> API Keys -> Publishable key. Es segura para usar en el navegador junto con las políticas RLS.">?</span>
                 </label>
-                <input type="password" id="supabaseAnonKeyInput" class="form-input" placeholder="eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...">
+                <input type="password" id="supabaseAnonKeyInput" class="form-input" placeholder="sb_publishable_...">
               </div>
             </div>
 
-            <div id="supabaseConnectionFeedback" style="display: none; padding: 0.75rem 1rem; border-radius: 4px; font-size: 0.8rem; margin-bottom: 1rem;"></div>
+            <div id="supabaseConnectionFeedback" style="display: none; padding: 0.75rem 1rem; border-radius: 8px; font-size: 0.8rem; margin-bottom: 1rem;"></div>
 
-            <div style="display: flex; align-items: center; gap: 0.75rem; flex-wrap: wrap;">
+            <div style="display: flex; align-items: center; gap: 0.65rem; flex-wrap: wrap;">
               <button type="button" id="btnTestSaveSupabase" class="admin-btn admin-btn-primary">
-                Guardar y Probar Conexión Supabase
+                Guardar y probar conexión
               </button>
               <button type="button" id="btnPushAllSupabase" class="admin-btn admin-btn-secondary">
-                ☁️ Sincronizar Datos a la Nube Ahora
+                Sincronizar nube ahora
               </button>
-              <button type="button" id="btnCopySupabaseSql" class="admin-btn admin-btn-secondary" style="border-color: var(--accent-mocha); color: var(--accent-mocha);">
-                📋 Copiar Script SQL de Creación de Tablas
+              <button type="button" id="btnCopySupabaseSql" class="admin-btn admin-btn-secondary">
+                Copiar script SQL
               </button>
             </div>
           </div>
@@ -989,11 +993,11 @@
     <div class="admin-modal-window product-studio-modal-window">
       <div class="admin-modal-header">
         <div>
-          <span style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent-espresso); font-weight: 700;">
-            Estudio de Publicación Ágil VELVE
+          <span style="font-size: 0.75rem; color: var(--admin-text-muted); font-weight: 500;">
+            Estudio de publicación VELVE
           </span>
-          <h3 id="modalProductTitle" style="font-family: var(--font-serif); font-size: 1.45rem; margin-top: 2px;">
-            Nueva Publicación de Prenda
+          <h3 id="modalProductTitle" style="font-family: var(--font-serif); font-size: 1.45rem; font-weight: 500; margin-top: 2px;">
+            Nueva publicación de prenda
           </h3>
         </div>
         <button id="closeProductModal" style="font-size: 1.6rem; color: var(--admin-text-muted); cursor: pointer; background: none; border: none;">&times;</button>
@@ -1034,8 +1038,8 @@
                  =============================================================== -->
             <div class="wizard-step-pane active" data-step-pane="1" id="wizardStepPane1">
               <div style="margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
-                <strong style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-wine);">
-                  Paso 1 de 3 &bull; Información Esencial y Precio Comercial
+                <strong style="font-size: 0.85rem; font-weight: 600; color: var(--admin-text-primary);">
+                  Paso 1 de 3 &middot; Información esencial y precio
                 </strong>
                 <span style="font-size: 0.72rem; color: var(--admin-text-muted);">Campos con * son obligatorios</span>
               </div>
@@ -1120,8 +1124,8 @@
                     Descripción Editorial VELVE
                     <span class="velve-tooltip" tabindex="0" data-tip="Texto que verá la clienta al abrir la Vista Rápida. Enfócate en la suavidad segunda piel, elongación 4D, soporte invisible y versatilidad día/noche.">?</span>
                   </label>
-                  <button type="button" id="btnFillEditorialDesc" class="tone-preset-chip" style="font-size: 0.68rem;">
-                    ✨ Autocompletar texto Quiet Luxury
+                  <button type="button" id="btnFillEditorialDesc" class="tone-preset-chip" style="font-size: 0.72rem;">
+                    Autocompletar texto Quiet Luxury
                   </button>
                 </div>
                 <textarea id="prodDesc" class="form-textarea" style="min-height: 74px;" placeholder="Describe la caída arquitectónica, sensación segunda piel y cómo transita del estudio a la noche..."></textarea>
@@ -1147,8 +1151,8 @@
                  =============================================================== -->
             <div class="wizard-step-pane" data-step-pane="2" id="wizardStepPane2">
               <div style="margin-bottom: 1rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center;">
-                <strong style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-wine);">
-                  Paso 2 de 3 &bull; Fotografías Principales (Portada y Efecto Hover)
+                <strong style="font-size: 0.85rem; font-weight: 600; color: var(--admin-text-primary);">
+                  Paso 2 de 3 &middot; Portada y efecto hover
                 </strong>
                 <span style="font-size: 0.72rem; color: var(--admin-text-muted);">Formato vertical 3:4 sugerido (1200 &times; 1600 px)</span>
               </div>
@@ -1159,13 +1163,13 @@
                   <img id="prodPrimaryPreview" src="assets/images/velve_capsule_trio.jpg" alt="Vista previa portada" class="photo-preview-thumb" style="width: 86px; height: 112px;">
                   <div class="photo-slot-info">
                     <label class="form-label" for="prodImgPrimary" style="margin-bottom: 0.15rem;">
-                      1. Foto Principal (Portada) *
-                      <span class="velve-tooltip" tabindex="0" data-tip="Es la primera imagen que se muestra en el catálogo. Puedes subirla directo desde tu computador (se optimiza automáticamente) o pegar su ruta/URL.">?</span>
+                      1. Foto principal (Portada) *
+                      <span class="velve-tooltip" tabindex="0" data-tip="Primera imagen visible en el catálogo. Puedes subirla desde tu PC (se optimiza automáticamente a WebP) o pegar una URL.">?</span>
                     </label>
                     <input type="text" id="prodImgPrimary" class="form-input" required value="assets/images/velve_capsule_trio.jpg" placeholder="Subir foto desde PC o pegar ruta/URL" style="font-size: 0.75rem; padding: 0.45rem;">
                     <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.25rem;">
-                      <label class="file-upload-btn" style="background: var(--accent-wine); color: #FAF8F5; border-color: var(--accent-wine);">
-                        <span>📁 Subir Foto desde PC</span>
+                      <label class="file-upload-btn" style="background: var(--obsidian-velvet); color: #FAF8F5; border-color: var(--obsidian-velvet);">
+                        <span>Subir desde PC</span>
                         <input type="file" id="prodPrimaryFile" accept="image/*" style="display: none;">
                       </label>
                     </div>
@@ -1177,16 +1181,16 @@
                   <img id="prodSecondaryPreview" src="assets/images/velve_textile_atelier.jpg" alt="Vista previa hover" class="photo-preview-thumb" style="width: 86px; height: 112px;">
                   <div class="photo-slot-info">
                     <label class="form-label" for="prodImgSecondary" style="margin-bottom: 0.15rem;">
-                      2. Foto Secundaria (Efecto Hover) *
-                      <span class="velve-tooltip" tabindex="0" data-tip="Aparece suavemente cuando la clienta pasa el cursor sobre la tarjeta del producto (ej. espalda, detalle de textura o segundo ángulo).">?</span>
+                      2. Foto secundaria (Hover) *
+                      <span class="velve-tooltip" tabindex="0" data-tip="Se muestra al pasar el cursor sobre la tarjeta del producto. Si agregas 2+ fotos a un color en el Paso 3, el hover usará automáticamente la 2da foto de ese color.">?</span>
                     </label>
                     <input type="text" id="prodImgSecondary" class="form-input" required value="assets/images/velve_textile_atelier.jpg" placeholder="Subir foto secundaria o pegar ruta/URL" style="font-size: 0.75rem; padding: 0.45rem;">
                     <div style="display: flex; gap: 0.45rem; flex-wrap: wrap; margin-top: 0.25rem;">
                       <label class="file-upload-btn">
-                        <span>📁 Subir Foto Hover (PC)</span>
+                        <span>Subir foto hover</span>
                         <input type="file" id="prodSecondaryFile" accept="image/*" style="display: none;">
                       </label>
-                      <button type="button" id="btnCopyPrimaryToSecondary" class="tone-preset-chip" style="font-size: 0.68rem;">
+                      <button type="button" id="btnCopyPrimaryToSecondary" class="tone-preset-chip" style="font-size: 0.7rem;">
                         Usar misma de portada
                       </button>
                     </div>
@@ -1194,29 +1198,29 @@
                 </div>
               </div>
 
-              <div style="background: #FAF8F5; border: 1px solid var(--border-subtle); border-radius: var(--radius-subtle); padding: 0.75rem 1rem; font-size: 0.75rem; color: var(--admin-text-secondary);">
-                💡 <strong>Tip de Experiencia Visual:</strong> Si en el <strong>Paso 3</strong> agregas varias variaciones de color con su propia fotografía, la foto del primer color se sincronizará automáticamente como portada principal de la prenda.
+              <div style="background: #FAF8F5; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 0.75rem 1rem; font-size: 0.76rem; color: var(--admin-text-secondary);">
+                <strong>Sugerencia:</strong> En el <strong>Paso 3</strong> puedes agregar múltiples fotos para cada color (frente, espalda, detalle) y seleccionar cuál es la portada de cada tono.
               </div>
             </div>
 
             <!-- ===============================================================
-                 PASO 3: VARIACIONES DE COLOR (FOTO POR FOTO) & TALLAS
+                 PASO 3: VARIACIONES DE COLOR (GALERÍA POR COLOR) & TALLAS
                  =============================================================== -->
             <div class="wizard-step-pane" data-step-pane="3" id="wizardStepPane3">
               <div style="margin-bottom: 0.85rem; padding-bottom: 0.5rem; border-bottom: 1px solid var(--border-subtle); display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem;">
                 <div>
-                  <strong style="font-size: 0.82rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-wine);">
-                    Paso 3 de 3 &bull; Variaciones de Color (Foto por Foto) e Inventario
+                  <strong style="font-size: 0.85rem; font-weight: 600; color: var(--admin-text-primary);">
+                    Paso 3 de 3 &middot; Variaciones de color (múltiples fotos) e inventario
                   </strong>
-                  <span class="velve-tooltip" tabindex="0" data-tip="Agrega todos los colores disponibles para esta referencia. Cada color tiene su círculo cromático (swatch), su propia fotografía y sus unidades disponibles.">?</span>
+                  <span class="velve-tooltip" tabindex="0" data-tip="Agrega los colores de esta prenda. Dentro de cada color puedes subir varias fotos a la vez (frente, espalda, detalle) y elegir cuál es su portada.">?</span>
                 </div>
                 <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                  <label class="file-upload-btn" style="background: #FFFFFF; border-color: var(--accent-wine); color: var(--accent-wine);">
-                    <span>📸 Subir Varias Fotos como Colores (PC)</span>
+                  <label class="file-upload-btn" style="background: #FFFFFF;">
+                    <span>+ Varios colores desde fotos</span>
                     <input type="file" id="prodMultiVariantFiles" accept="image/*" multiple style="display: none;">
                   </label>
-                  <button type="button" id="btnAddVariantRow" class="admin-btn admin-btn-primary" style="padding: 0.42rem 0.85rem; font-size: 0.72rem;">
-                    + Agregar Variación de Color
+                  <button type="button" id="btnAddVariantRow" class="admin-btn admin-btn-primary" style="padding: 0.42rem 0.85rem; font-size: 0.75rem;">
+                    + Agregar color
                   </button>
                 </div>
               </div>
@@ -1243,17 +1247,17 @@
                     Configuración de Tallas del Anuncio
                     <span class="velve-tooltip" tabindex="0" data-tip="Elige 'Talla Única Parametrizable' cuando la prenda sea de talla única (ej. pensada de la S a la L) para que NO aparezcan todas las tallas sueltas en el anuncio. O elige 'Tallas Individuales' para marcar exactamente qué tallas deseas mostrar.">?</span>
                   </label>
-                  <button type="button" id="btnDistributeStockSizes" class="tone-preset-chip" style="font-size: 0.68rem;">
-                    🔄 Sincronizar con total de colores
+                  <button type="button" id="btnDistributeStockSizes" class="tone-preset-chip" style="font-size: 0.7rem;">
+                    Sincronizar con total de colores
                   </button>
                 </div>
 
                 <!-- Selector de Modalidad de Tallas -->
                 <div style="margin-bottom: 0.85rem;">
-                  <select id="prodSizeMode" class="form-select" style="font-weight: 600; background: #FFFFFF;">
-                    <option value="one_size" selected>✦ Talla Única Parametrizable (Ej. Talla Única pensada de S a L)</option>
-                    <option value="multi_size">📏 Tallas Individuales Agregables (Elegir cuáles mostrar: XS, S, M, L...)</option>
-                    <option value="none">🚫 No mostrar tallas en los detalles de este anuncio</option>
+                  <select id="prodSizeMode" class="form-select" style="font-weight: 500; background: #FFFFFF;">
+                    <option value="one_size" selected>Talla Única parametrizable (ej. pensada de S a L)</option>
+                    <option value="multi_size">Tallas individuales agregables (elegir XS, S, M, L...)</option>
+                    <option value="none">No mostrar tallas en los detalles de este anuncio</option>
                   </select>
                 </div>
 
@@ -1294,7 +1298,7 @@
                 <!-- PANEL B: Tallas Individuales Agregables / Seleccionables -->
                 <div id="paneMultiSizeConfig" style="display: none; background: #FFFFFF; padding: 0.9rem; border-radius: 4px; border: 1px solid var(--border-subtle);">
                   <p style="font-size: 0.74rem; color: var(--admin-text-secondary); margin: 0 0 0.65rem 0;">
-                    Marca con <strong>✓</strong> únicamente las tallas que existan para esta referencia (las tallas desmarcadas <strong>no saldrán</strong> en el anuncio):
+                    Selecciona únicamente las tallas que existan para esta referencia (las tallas desmarcadas <strong>no saldrán</strong> en el anuncio):
                   </p>
                   <div style="display: grid; grid-template-columns: repeat(4, 1fr); gap: 0.65rem; margin-bottom: 0.65rem;">
                     <div style="border: 1px solid var(--border-subtle); padding: 0.5rem; border-radius: 4px; background: #FAF8F5;">
@@ -1340,16 +1344,16 @@
           <!-- Right Column: Live Storefront Card Preview -->
           <aside class="studio-live-preview-card" id="wizardLiveCardPreview">
             <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.6rem;">
-              <span style="font-size: 0.68rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.1em; color: var(--accent-espresso);">
-                Vista Previa en Tienda
+              <span style="font-size: 0.75rem; font-weight: 600; color: var(--admin-text-secondary);">
+                Vista previa en tienda
               </span>
-              <span id="wizPreviewStockTag" style="font-size: 0.68rem; background: #EBF5EE; color: #1E6F43; padding: 0.15rem 0.45rem; border-radius: 999px; font-weight: 600;">
+              <span id="wizPreviewStockTag" class="tabular-num" style="font-size: 0.7rem; background: var(--status-paid-bg); color: var(--status-paid); padding: 0.16rem 0.5rem; border-radius: 6px; font-weight: 500;">
                 30 uds
               </span>
             </div>
 
             <div class="preview-card-media">
-              <span id="wizPreviewBadge" style="position: absolute; top: 8px; left: 8px; background: #161514; color: #FAF8F5; font-size: 0.62rem; font-weight: 600; text-transform: uppercase; letter-spacing: 0.08em; padding: 0.2rem 0.5rem; border-radius: 2px; display: none;">
+              <span id="wizPreviewBadge" style="position: absolute; top: 8px; left: 8px; background: #161514; color: #FAF8F5; font-size: 0.66rem; font-weight: 500; padding: 0.2rem 0.5rem; border-radius: 4px; display: none;">
                 Nuevo
               </span>
               <img id="wizPreviewImg" src="assets/images/velve_capsule_trio.jpg" alt="Previsualización">
@@ -1383,10 +1387,10 @@
             Siguiente Paso &rarr;
           </button>
           <button type="button" id="btnSaveAndCreateAnother" class="admin-btn admin-btn-secondary" title="Guarda esta publicación y limpia el formulario de inmediato para ingresar la siguiente prenda">
-            💾 Guardar y Crear Otra +
+            Guardar y crear otra
           </button>
           <button type="submit" form="productForm" id="btnSubmitProductForm" class="admin-btn admin-btn-primary">
-            ✓ Guardar Publicación
+            Guardar publicación
           </button>
         </div>
       </div>
@@ -1400,11 +1404,11 @@
     <div class="admin-modal-window bulk-modal-window">
       <div class="admin-modal-header">
         <div>
-          <span style="font-size: 0.68rem; text-transform: uppercase; letter-spacing: 0.14em; color: var(--accent-espresso); font-weight: 700;">
-            Ingreso Ágil de Catálogo & Variaciones
+          <span style="font-size: 0.75rem; color: var(--admin-text-muted); font-weight: 500;">
+            Ingreso de catálogo y variaciones
           </span>
-          <h3 style="font-family: var(--font-serif); font-size: 1.45rem; margin-top: 2px;">
-            Centro de Carga Masiva & Creador Foto por Foto
+          <h3 style="font-family: var(--font-serif); font-size: 1.45rem; font-weight: 500; margin-top: 2px;">
+            Carga masiva y lote de fotos
           </h3>
         </div>
         <button id="closeBulkUploadModal" style="font-size: 1.6rem; color: var(--admin-text-muted); cursor: pointer; background: none; border: none;">&times;</button>
@@ -1413,10 +1417,10 @@
       <!-- Mode Switcher Tabs -->
       <div class="bulk-mode-tabs">
         <button type="button" class="wizard-step-tab active" id="tabBtnBulkFile" data-bulk-tab="file">
-          <span>📥 1. Carga Masiva con Formato Sugerido (CSV / Excel / JSON)</span>
+          <span>1. Importar CSV / Excel / JSON</span>
         </button>
         <button type="button" class="wizard-step-tab" id="tabBtnBulkPhotos" data-bulk-tab="photos">
-          <span>📸 2. Creador Rápido Foto por Foto (Arrastrar desde tu PC)</span>
+          <span>2. Creador por lote de fotos</span>
         </button>
       </div>
 
@@ -1426,45 +1430,45 @@
              =================================================================== -->
         <div id="bulkPaneFileMode">
           <!-- Step-by-step instructions card -->
-          <div style="background: #FAF8F5; border: 1px solid var(--border-light); border-radius: var(--radius-subtle); padding: 1.15rem 1.25rem; margin-bottom: 1.25rem;">
+          <div style="background: #FAF8F5; border: 1px solid var(--border-light); border-radius: var(--radius-control); padding: 1.15rem 1.25rem; margin-bottom: 1.25rem;">
             <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 0.75rem; margin-bottom: 0.75rem;">
               <div>
-                <h4 style="font-family: var(--font-serif); font-size: 1.15rem; color: var(--admin-text-primary); margin: 0 0 0.25rem 0;">
-                  📋 Instrucciones del Formato Sugerido para Carga Masiva
+                <h4 style="font-family: var(--font-serif); font-size: 1.12rem; font-weight: 500; color: var(--admin-text-primary); margin: 0 0 0.25rem 0;">
+                  Instrucciones de carga masiva
                 </h4>
                 <p style="font-size: 0.78rem; color: var(--admin-text-secondary); margin: 0;">
-                  Puedes usar <strong>Excel / Google Sheets (guardado como CSV)</strong> o formato <strong>JSON</strong>. El sistema soporta múltiples variaciones de color por cada prenda:
+                  Usa <strong>Excel / Google Sheets (CSV)</strong> o <strong>JSON</strong>. Soporta múltiples colores y varias fotos por color.
                 </p>
               </div>
               <div style="display: flex; gap: 0.5rem; flex-wrap: wrap;">
-                <button type="button" id="btnDownloadCsvTemplate" class="admin-btn admin-btn-primary" style="font-size: 0.72rem; padding: 0.48rem 0.85rem;">
-                  ⬇️ Descargar Plantilla CSV (Excel)
+                <button type="button" id="btnDownloadCsvTemplate" class="admin-btn admin-btn-primary" style="font-size: 0.75rem; padding: 0.48rem 0.85rem;">
+                  Descargar plantilla CSV
                 </button>
-                <button type="button" id="btnDownloadJsonTemplate" class="admin-btn admin-btn-secondary" style="font-size: 0.72rem; padding: 0.48rem 0.85rem;">
-                  ⬇️ Descargar Plantilla JSON
+                <button type="button" id="btnDownloadJsonTemplate" class="admin-btn admin-btn-secondary" style="font-size: 0.75rem; padding: 0.48rem 0.85rem;">
+                  Descargar JSON
                 </button>
-                <button type="button" id="btnLoadSampleBulkData" class="admin-btn admin-btn-secondary" style="font-size: 0.72rem; padding: 0.48rem 0.85rem; border-color: var(--accent-sand);">
-                  ✨ Cargar Ejemplo de Prueba
+                <button type="button" id="btnLoadSampleBulkData" class="admin-btn admin-btn-secondary" style="font-size: 0.75rem; padding: 0.48rem 0.85rem;">
+                  Cargar ejemplo
                 </button>
               </div>
             </div>
 
-            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; font-size: 0.75rem; color: var(--admin-text-secondary); margin-bottom: 0.75rem;">
-              <div style="background: #FFFFFF; padding: 0.65rem 0.8rem; border-radius: 4px; border: 1px solid var(--border-subtle);">
-                <strong style="color: var(--admin-text-primary); display: block; margin-bottom: 2px;">1. ¿Cómo agrupar variaciones de color?</strong>
-                Si una prenda tiene 3 colores (ej. <em>Obsidian Velvet</em>, <em>Warm Sand</em> y <em>Alabaster Silk</em>), pon el <strong>mismo <code>sku</code></strong> (ej. <code>VEL-BODY-001</code>) en 3 filas seguidas cambiando solo <code>color_nombre</code>, <code>color_hex</code>, <code>stock_color</code> y <code>foto_color</code>.
+            <div style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 0.75rem; font-size: 0.76rem; color: var(--admin-text-secondary); margin-bottom: 0.75rem;">
+              <div style="background: #FFFFFF; padding: 0.75rem 0.85rem; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                <strong style="color: var(--admin-text-primary); display: block; margin-bottom: 3px;">1. Agrupar variaciones y fotos por color</strong>
+                Repite el mismo <code>sku</code> (ej. <code>VEL-BODY-001</code>) en varias filas cambiando <code>color_nombre</code>, <code>color_hex</code>, <code>stock_color</code> y <code>foto_color</code> (puedes separar varias fotos del mismo color con <code>|</code>).
               </div>
-              <div style="background: #FFFFFF; padding: 0.65rem 0.8rem; border-radius: 4px; border: 1px solid var(--border-subtle);">
-                <strong style="color: var(--admin-text-primary); display: block; margin-bottom: 2px;">2. ¿Cómo funcionan las fotos?</strong>
-                Puedes poner la ruta local (ej. <code>assets/images/mi_foto.jpg</code>), una URL pública o dejarla pendiente y <strong>subir la foto desde tu PC aquí mismo en la tabla de vista previa</strong> antes de confirmar.
+              <div style="background: #FFFFFF; padding: 0.75rem 0.85rem; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                <strong style="color: var(--admin-text-primary); display: block; margin-bottom: 3px;">2. Fotografías desde tu PC</strong>
+                Puedes poner URLs o dejar la foto pendiente y <strong>subir varias fotos desde tu PC en la vista previa</strong> antes de importar.
               </div>
-              <div style="background: #FFFFFF; padding: 0.65rem 0.8rem; border-radius: 4px; border: 1px solid var(--border-subtle);">
-                <strong style="color: var(--admin-text-primary); display: block; margin-bottom: 2px;">3. Categorías y Ofertas (Sales)</strong>
-                Categorías válidas: <code>Bodies</code>, <code>Leggings</code>, <code>Tops</code>, <code>Shorts</code>, <code>Enterizos Largos</code>, <code>Enterizos Cortos</code>, <code>Buzos</code>, <code>Camisetas</code>, <code>Sales</code>.
+              <div style="background: #FFFFFF; padding: 0.75rem 0.85rem; border-radius: 8px; border: 1px solid var(--border-subtle);">
+                <strong style="color: var(--admin-text-primary); display: block; margin-bottom: 3px;">3. Categorías válidas</strong>
+                <code>Bodies</code>, <code>Leggings</code>, <code>Tops</code>, <code>Shorts</code>, <code>Enterizos Largos</code>, <code>Enterizos Cortos</code>, <code>Buzos</code>, <code>Camisetas</code>, <code>Sales</code>.
               </div>
             </div>
 
-            <div style="font-size: 0.72rem; background: #161514; color: #FAF8F5; padding: 0.55rem 0.8rem; border-radius: 4px; font-family: monospace; overflow-x: auto;">
+            <div style="font-size: 0.72rem; background: #161514; color: #FAF8F5; padding: 0.55rem 0.8rem; border-radius: 6px; font-family: var(--font-mono); overflow-x: auto;">
               Columnas CSV: sku, nombre, categoria, precio, precio_anterior, badge, color_nombre, color_hex, stock_color, foto_color, foto_hover, stock_xs, stock_s, stock_m, stock_l, descripcion, composicion
             </div>
           </div>
@@ -1473,36 +1477,38 @@
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem; margin-bottom: 1.25rem;">
             <label class="bulk-dropzone" id="bulkFileDropzone">
               <input type="file" id="bulkFileInput" accept=".csv,.json,.txt" style="display: none;">
-              <div style="font-size: 1.6rem; margin-bottom: 0.35rem;">📂</div>
+              <div style="margin-bottom: 0.5rem; color: var(--admin-text-secondary); display: flex; justify-content: center;">
+                <svg width="26" height="26" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"></path><polyline points="17 8 12 3 7 8"></polyline><line x1="12" y1="3" x2="12" y2="15"></line></svg>
+              </div>
               <strong style="font-size: 0.86rem; color: var(--admin-text-primary); display: block;">
                 Haz clic o arrastra tu archivo .CSV o .JSON aquí
               </strong>
               <span style="font-size: 0.74rem; color: var(--admin-text-muted); display: block; margin-top: 0.25rem;">
-                Detecta automáticamente columnas separadas por coma (,), punto y coma (;) o tabulador.
+                Detecta automáticamente coma (,), punto y coma (;) o tabulador.
               </span>
             </label>
 
-            <div style="display: flex; flex-direction: column; gap: 0.4rem;">
+            <div style="display: flex; flex-direction: column; gap: 0.45rem;">
               <label class="form-label" for="bulkPasteTextarea" style="margin-bottom: 0;">
-                O pega aquí directamente tus filas desde Excel / JSON:
-                <span class="velve-tooltip" tabindex="0" data-tip="Copia las celdas en Excel (incluyendo la fila de encabezados) y pégalas aquí, luego pulsa 'Procesar Texto Pegado'.">?</span>
+                O pega tus filas desde Excel / JSON
+                <span class="velve-tooltip" tabindex="0" data-tip="Copia las celdas en Excel (incluyendo encabezados), pégalas aquí y haz clic en Procesar datos.">?</span>
               </label>
-              <textarea id="bulkPasteTextarea" class="form-textarea" style="min-height: 92px; font-family: monospace; font-size: 0.72rem;" placeholder="sku,nombre,categoria,precio,color_nombre,color_hex,stock_color..."></textarea>
-              <button type="button" id="btnParsePastedBulk" class="admin-btn admin-btn-secondary" style="align-self: flex-end; font-size: 0.72rem; padding: 0.38rem 0.8rem;">
-                🔍 Procesar y Previsualizar Datos
+              <textarea id="bulkPasteTextarea" class="form-textarea" style="min-height: 92px; font-family: var(--font-mono); font-size: 0.73rem;" placeholder="sku,nombre,categoria,precio,color_nombre,color_hex,stock_color..."></textarea>
+              <button type="button" id="btnParsePastedBulk" class="admin-btn admin-btn-secondary" style="align-self: flex-end; font-size: 0.75rem; padding: 0.4rem 0.85rem;">
+                Procesar y previsualizar
               </button>
             </div>
           </div>
 
           <!-- Validation & Interactive Photo-by-Photo Preview Table -->
-          <div id="bulkPreviewSection" style="display: none; border: 1px solid var(--border-subtle); border-radius: var(--radius-subtle); padding: 1rem; background: #FFFFFF;">
+          <div id="bulkPreviewSection" style="display: none; border: 1px solid var(--border-subtle); border-radius: var(--radius-control); padding: 1rem; background: #FFFFFF;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.5rem; margin-bottom: 0.75rem;">
               <div>
                 <strong id="bulkPreviewSummaryTitle" style="font-size: 0.88rem; color: var(--admin-text-primary);">
                   0 publicaciones detectadas
                 </strong>
                 <span style="font-size: 0.74rem; color: var(--admin-text-secondary); display: block;">
-                  Puedes reemplazar cualquier foto <strong>foto por foto desde tu PC</strong> directamente en esta vista previa antes de guardar.
+                  Puedes agregar varias fotos desde tu PC en cada color antes de confirmar.
                 </span>
               </div>
               <div style="display: flex; align-items: center; gap: 0.75rem;">
@@ -1510,8 +1516,8 @@
                   <input type="checkbox" id="chkBulkReplaceExisting">
                   <span>Reemplazar inventario existente</span>
                 </label>
-                <button type="button" id="btnConfirmBulkImport" class="admin-btn admin-btn-primary" style="font-size: 0.76rem; padding: 0.55rem 1.1rem;">
-                  ✅ Importar Publicaciones al Catálogo
+                <button type="button" id="btnConfirmBulkImport" class="admin-btn admin-btn-primary">
+                  Importar al catálogo
                 </button>
               </div>
             </div>
@@ -1523,30 +1529,30 @@
              SUB-PESTAÑA B: CREADOR RÁPIDO FOTO POR FOTO DESDE TU PC
              =================================================================== -->
         <div id="bulkPanePhotosMode" style="display: none;">
-          <div style="background: #FAF8F5; border: 1px solid var(--border-light); border-radius: var(--radius-subtle); padding: 1rem 1.25rem; margin-bottom: 1rem;">
+          <div style="background: #FAF8F5; border: 1px solid var(--border-light); border-radius: var(--radius-control); padding: 1rem 1.25rem; margin-bottom: 1rem;">
             <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 0.75rem;">
               <div>
-                <h4 style="font-family: var(--font-serif); font-size: 1.15rem; margin: 0 0 0.2rem 0;">
-                  📸 Creador Ágil Foto por Foto (Selecciona tus imágenes desde tu PC)
+                <h4 style="font-family: var(--font-serif); font-size: 1.12rem; font-weight: 500; margin: 0 0 0.2rem 0;">
+                  Creador por lote de fotos
                 </h4>
                 <p style="font-size: 0.76rem; color: var(--admin-text-secondary); margin: 0;">
-                  Sube una o varias fotos a la vez. Luego elige si todas pertenecen a <strong>distintos colores de 1 misma prenda</strong> o si cada foto es <strong>una prenda independiente</strong>.
+                  Sube varias fotos. Si les pones el <strong>mismo nombre de color</strong>, se agrupan automáticamente como galería múltiple de ese color.
                 </p>
               </div>
-              <label class="admin-btn admin-btn-primary" style="cursor: pointer; font-size: 0.76rem;">
-                <span>📁 Seleccionar Fotos desde mi PC</span>
+              <label class="admin-btn admin-btn-primary" style="cursor: pointer;">
+                <span>Seleccionar fotos desde PC</span>
                 <input type="file" id="batchPhotosInput" accept="image/*" multiple style="display: none;">
               </label>
             </div>
 
             <div style="display: flex; gap: 1.25rem; flex-wrap: wrap; margin-top: 0.85rem; padding-top: 0.75rem; border-top: 1px solid var(--border-subtle); font-size: 0.78rem;">
-              <label style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: 600; color: var(--admin-text-primary);">
+              <label style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: 500; color: var(--admin-text-primary);">
                 <input type="radio" name="batchGroupingMode" value="single_product_variants" checked id="radioBatchSingleProd">
-                <span>Agrupar todas las fotos como <strong>Variaciones de Color de 1 Sola Prenda</strong></span>
+                <span>Agrupar como <strong>colores y ángulos de 1 sola prenda</strong></span>
               </label>
-              <label style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: 600; color: var(--admin-text-primary);">
+              <label style="display: inline-flex; align-items: center; gap: 0.4rem; cursor: pointer; font-weight: 500; color: var(--admin-text-primary);">
                 <input type="radio" name="batchGroupingMode" value="multiple_products" id="radioBatchMultiProd">
-                <span>Crear <strong>1 Prenda Independiente por cada Foto</strong> subida</span>
+                <span>Crear <strong>1 prenda independiente por cada foto</strong></span>
               </label>
             </div>
 
@@ -1594,8 +1600,8 @@
           </div>
 
           <div id="batchPhotosContainer" class="batch-photo-grid">
-            <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1rem; color: var(--admin-text-muted); border: 1px dashed var(--border-light); border-radius: var(--radius-subtle); background: #FFFFFF;">
-              Haz clic en <strong>«📁 Seleccionar Fotos desde mi PC»</strong> para cargar tus imágenes foto por foto y asignarles color, nombre y existencias.
+            <div style="grid-column: 1 / -1; text-align: center; padding: 2.5rem 1rem; color: var(--admin-text-muted); border: 1px dashed var(--border-light); border-radius: var(--radius-control); background: #FFFFFF;">
+              Haz clic en <strong>Seleccionar fotos desde PC</strong> para cargar imágenes y asignarles color, nombre y existencias.
             </div>
           </div>
         </div>
@@ -1604,24 +1610,24 @@
       <div class="admin-modal-footer" style="justify-content: space-between;">
         <button type="button" id="btnCancelBulkModal" class="admin-btn admin-btn-secondary">Cerrar</button>
         <button type="button" id="btnSavePhotoBatch" class="admin-btn admin-btn-primary" style="display: none;">
-          🚀 Publicar Lote de Fotos en el Catálogo
+          Publicar lote en el catálogo
         </button>
       </div>
     </div>
   </div>
 
   <!-- =========================================================================
-       Modal Window: Photo & Logo Manager (Main & Color Variants)
+       Modal Window: Photo & Gallery Manager (Main & Color Variants)
        ========================================================================= -->
   <div class="admin-modal-backdrop" id="photoModalBackdrop" aria-hidden="true">
     <div class="admin-modal-window photo-manager-modal-window">
       <div class="admin-modal-header">
         <div>
-          <h3 id="photoModalTitle" style="font-family: var(--font-serif); font-size: 1.35rem; color: var(--accent-wine);">
-            Modificar Fotos y Logo de la Referencia
+          <h3 id="photoModalTitle" style="font-family: var(--font-serif); font-size: 1.35rem; font-weight: 500; color: var(--admin-text-primary);">
+            Galería de fotos por color
           </h3>
-          <p id="photoModalSubtitle" style="font-size: 0.75rem; color: var(--admin-text-muted); margin-top: 2px;">
-            Reemplaza las imágenes por tus fotos con logo propio. Puedes subir fotos desde tu PC o pegar URLs/rutas locales.
+          <p id="photoModalSubtitle" style="font-size: 0.78rem; color: var(--admin-text-muted); margin-top: 2px;">
+            Agrega varias fotos a cada color sin perder tus imágenes actuales de la nube. Haz clic en una miniatura para fijarla como principal.
           </p>
         </div>
         <button id="closePhotoModal" style="font-size: 1.6rem; color: var(--admin-text-muted); cursor: pointer; border: none; background: none;">&times;</button>
@@ -1632,8 +1638,8 @@
 
         <!-- Bloque 1: Fotos Principales de la Referencia -->
         <div>
-          <h4 style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-wine); margin-bottom: 0.75rem;">
-            1. Fotos Principales de la Prenda
+          <h4 style="font-size: 0.85rem; font-weight: 600; color: var(--admin-text-primary); margin-bottom: 0.75rem;">
+            1. Portada y efecto hover de la referencia
           </h4>
           
           <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 1rem;">
@@ -1641,11 +1647,11 @@
             <div class="photo-upload-slot">
               <img id="pmMainPreview" src="" alt="Foto Principal" class="photo-preview-thumb">
               <div class="photo-slot-info">
-                <strong style="font-size: 0.8rem;">Foto Principal (Portada)</strong>
+                <strong style="font-size: 0.82rem; font-weight: 600;">Foto principal (Portada)</strong>
                 <input type="text" id="pmMainUrl" class="form-input" placeholder="URL o ruta de imagen" style="font-size: 0.75rem; padding: 0.4rem;">
                 <div>
                   <label class="file-upload-btn">
-                    <span>📁 Subir Foto con Logo (PC)</span>
+                    <span>Subir desde PC</span>
                     <input type="file" accept="image/*" class="pm-file-input" data-target-url="pmMainUrl" data-target-img="pmMainPreview" style="display: none;">
                   </label>
                 </div>
@@ -1656,11 +1662,11 @@
             <div class="photo-upload-slot">
               <img id="pmSecPreview" src="" alt="Foto Secundaria" class="photo-preview-thumb">
               <div class="photo-slot-info">
-                <strong style="font-size: 0.8rem;">Foto Secundaria (Efecto Hover)</strong>
+                <strong style="font-size: 0.82rem; font-weight: 600;">Foto secundaria (Hover)</strong>
                 <input type="text" id="pmSecUrl" class="form-input" placeholder="URL o ruta de imagen" style="font-size: 0.75rem; padding: 0.4rem;">
                 <div>
                   <label class="file-upload-btn">
-                    <span>📁 Subir Foto con Logo (PC)</span>
+                    <span>Subir desde PC</span>
                     <input type="file" accept="image/*" class="pm-file-input" data-target-url="pmSecUrl" data-target-img="pmSecPreview" style="display: none;">
                   </label>
                 </div>
@@ -1669,13 +1675,13 @@
           </div>
         </div>
 
-        <!-- Bloque 2: Fotos e Inventario por Cada Variante de Color -->
+        <!-- Bloque 2: Galería Múltiple e Inventario por Cada Variante de Color -->
         <div>
           <div style="display: flex; align-items: center; justify-content: space-between; margin-bottom: 0.75rem;">
-            <h4 style="font-size: 0.85rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.08em; color: var(--accent-wine);">
-              2. Fotos e Inventario por Variante de Color
+            <h4 style="font-size: 0.85rem; font-weight: 600; color: var(--admin-text-primary);">
+              2. Galería múltiple e inventario por color
             </h4>
-            <span id="pmColorsCountTag" style="font-size: 0.75rem; color: var(--admin-text-secondary); font-weight: 600;">
+            <span id="pmColorsCountTag" style="font-size: 0.76rem; color: var(--admin-text-secondary); font-weight: 500;">
               0 colores configurados
             </span>
           </div>
@@ -1689,7 +1695,7 @@
       <div class="admin-modal-footer">
         <button type="button" id="btnCancelPhotoModal" class="admin-btn admin-btn-secondary">Cancelar</button>
         <button type="button" id="btnSavePhotoModal" class="admin-btn admin-btn-primary">
-          💾 Guardar Fotos e Inventario
+          Guardar fotos e inventario
         </button>
       </div>
     </div>
@@ -1697,12 +1703,12 @@
 
   <!-- Toast Notification -->
   <div class="admin-toast" id="adminToast">
-    <span id="adminToastMsg">Configuración guardada exitosamente.</span>
+    <span id="adminToastMsg">Configuración guardada.</span>
   </div>
 
   <!-- Scripts -->
-  <script src="js/catalog-data.js?v=20261112_2"></script>
-  <script src="js/store.js?v=20261112_2"></script>
-  <script src="js/admin.js?v=20261112_2"></script>
+  <script src="js/catalog-data.js?v=20261202_1"></script>
+  <script src="js/store.js?v=20261202_1"></script>
+  <script src="js/admin.js?v=20261202_1"></script>
 </body>
 </html>
