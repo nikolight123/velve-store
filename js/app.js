@@ -1876,4 +1876,15 @@ Quedo atento(a) para coordinar el pago y envío.`;
   applyStoreConfig();
   renderProducts();
   renderCart();
+
+  // Guaranteed post-hydration cloud sync (eliminates iOS Safari / Private Browsing race conditions)
+  if (window.VelveStore && window.VelveStore.isSupabaseConfigured && window.VelveStore.isSupabaseConfigured()) {
+    window.VelveStore.syncFromCloud().then((res) => {
+      if (res && res.synced) {
+        applyStoreConfig();
+        renderProducts();
+        renderCart();
+      }
+    });
+  }
 });

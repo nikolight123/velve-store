@@ -132,6 +132,9 @@
   window.VelveStore = {
     // Config Methods
     getConfig: function () {
+      if (_memConfig) {
+        return JSON.parse(JSON.stringify(_memConfig));
+      }
       try {
         const stored = localStorage.getItem(STORAGE_KEYS.CONFIG);
         if (stored) {
@@ -685,10 +688,17 @@
 
     // Orders Methods
     getOrders: function () {
+      if (Array.isArray(_memOrders)) {
+        return JSON.parse(JSON.stringify(_memOrders));
+      }
       try {
         const stored = localStorage.getItem(STORAGE_KEYS.ORDERS);
         if (stored) {
-          return JSON.parse(stored);
+          const parsed = JSON.parse(stored);
+          if (Array.isArray(parsed)) {
+            _memOrders = parsed;
+            return JSON.parse(JSON.stringify(parsed));
+          }
         }
       } catch (e) {
         console.error('Error reading Velve orders:', e);
@@ -697,17 +707,17 @@
     },
 
     saveOrders: function (orders, skipCloud = false) {
+      _memOrders = Array.isArray(orders) ? JSON.parse(JSON.stringify(orders)) : [];
       try {
-        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(orders));
-        window.dispatchEvent(new CustomEvent('velve:orders-updated', { detail: orders }));
-        if (!skipCloud && typeof this._pushOrdersToCloud === 'function') {
-          this._pushOrdersToCloud(orders);
-        }
-        return true;
+        localStorage.setItem(STORAGE_KEYS.ORDERS, JSON.stringify(_memOrders));
       } catch (e) {
-        console.error('Error saving Velve orders:', e);
-        return false;
+        console.warn('localStorage quota hit for orders, using in-memory state:', e);
       }
+      window.dispatchEvent(new CustomEvent('velve:orders-updated', { detail: _memOrders }));
+      if (!skipCloud && typeof this._pushOrdersToCloud === 'function') {
+        this._pushOrdersToCloud(_memOrders);
+      }
+      return true;
     },
 
     createOrder: function (orderData) {
@@ -1064,11 +1074,16 @@
 
     _supabaseHeaders: function (extra = {}) {
       const cfg = this.getSupabaseConfig();
-      return Object.assign({
+      const headers = {
         'apikey': cfg.anonKey,
-        'Authorization': 'Bearer ' + cfg.anonKey,
         'Content-Type': 'application/json'
-      }, extra);
+      };
+      // IMPORTANT: Legacy Supabase anon keys are JWTs (start with "eyJ") and use Authorization: Bearer.
+      // New opaque "sb_publishable_" keys are NOT JWTs — passing them in Authorization: Bearer causes 401/PGRST301!
+      if (cfg.anonKey && cfg.anonKey.startsWith('eyJ')) {
+        headers['Authorization'] = 'Bearer ' + cfg.anonKey;
+      }
+      return Object.assign(headers, extra);
     },
 
     uploadBlobToSupabase: async function (blob, originalName = 'prenda', ext = 'jpg', mimeType = 'image/jpeg') {
@@ -1086,22 +1101,40 @@
       const objectPath = `products/${Date.now()}-${Math.floor(100 + Math.random() * 900)}-${safeBase}.${cleanExt}`;
       const uploadEndpoint = `${cfg.url}/storage/v1/object/${cfg.bucket}/${objectPath}`;
 
+      const uploadHeaders = {
+        'apikey': cfg.anonKey,
+        'Content-Type': mimeType || blob.type || 'image/jpeg',
+        'cache-control': '31536000',
+        'x-upsert': 'true'
+      };
+      if (cfg.anonKey && cfg.anonKey.startsWith('eyJ')) {
+        uploadHeaders['Authorization'] = 'Bearer ' + cfg.anonKey;
+      }
+
       try {
         const res = await fetch(uploadEndpoint, {
           method: 'POST',
-          headers: {
-            'apikey': cfg.anonKey,
-            'Authorization': 'Bearer ' + cfg.anonKey,
-            'Content-Type': mimeType || blob.type || 'image/jpeg',
-            'cache-control': '31536000',
-            'x-upsert': 'true'
-          },
+          headers: uploadHeaders,
           body: blob
         });
         if (res.ok) {
           return `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${objectPath}`;
         }
-        console.warn('Supabase Storage upload status:', res.status);
+        // Fallback: some older Storage policies expect Authorization header even with opaque key
+        if ((res.status === 400 || res.status === 401 || res.status === 403) && !uploadHeaders['Authorization']) {
+          uploadHeaders['Authorization'] = 'Bearer ' + cfg.anonKey;
+          const retryRes = await fetch(uploadEndpoint, {
+            method: 'POST',
+            headers: uploadHeaders,
+            body: blob
+          });
+          if (retryRes.ok) {
+            return `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${objectPath}`;
+          }
+          console.warn('Supabase Storage upload retry failed:', retryRes.status);
+        } else {
+          console.warn('Supabase Storage upload status:', res.status);
+        }
       } catch (e) {
         console.warn('Supabase Storage upload error:', e);
       }
@@ -1167,16 +1200,23 @@
 
     testSupabaseConnection: async function () {
       if (!this.isSupabaseConfigured()) {
-        return { ok: false, message: 'Ingresa primero la URL del proyecto y la llave anon public de Supabase.' };
+        return { ok: false, message: 'Ingresa primero la URL del proyecto y la llave pública de Supabase.' };
       }
       const cfg = this.getSupabaseConfig();
       try {
-        const res = await fetch(`${cfg.url}/rest/v1/velve_products?select=id&limit=1`, {
+        const res = await fetch(`${cfg.url}/rest/v1/velve_products?select=id`, {
           method: 'GET',
+          cache: 'no-store',
           headers: this._supabaseHeaders()
         });
         if (res.ok) {
-          return { ok: true, message: 'Conexión exitosa con Supabase. Tablas listas y sincronizadas.' };
+          const rows = await res.json();
+          const count = Array.isArray(rows) ? rows.length : 0;
+          return {
+            ok: true,
+            count: count,
+            message: `Conexión exitosa con Supabase (${count} prenda${count === 1 ? '' : 's'} en la nube).`
+          };
         }
         const errBody = await res.text();
         if (res.status === 404 || errBody.includes('relation') || errBody.includes('does not exist') || errBody.includes('PGRST')) {
@@ -1221,26 +1261,39 @@
       const cfg = this.getSupabaseConfig();
       if (productsArray.length === 0) return true;
       const preparedProducts = await this._ensureCloudMediaInProducts(productsArray);
-      const rows = preparedProducts.map(p => ({
-        id: String(p.id),
-        name: String(p.name || 'Prenda Velve'),
-        category: String(p.category || 'Bodies'),
-        price: Number(p.price) || 0,
-        on_sale: Boolean(p.onSale),
-        status: String(p.status || 'active'),
-        data: p,
-        updated_at: new Date().toISOString()
-      }));
-      try {
-        const res = await fetch(`${cfg.url}/rest/v1/velve_products?on_conflict=id`, {
-          method: 'POST',
-          headers: this._supabaseHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
-          body: JSON.stringify(rows)
-        });
-        return res.ok;
-      } catch (e) {
-        return false;
+      let allOk = true;
+      // Upsert one product at a time so large payloads never fail as a batch
+      for (let i = 0; i < preparedProducts.length; i++) {
+        const p = preparedProducts[i];
+        const row = {
+          id: String(p.id),
+          name: String(p.name || 'Prenda Velve'),
+          category: String(p.category || 'Bodies'),
+          price: Number(p.price) || 0,
+          on_sale: Boolean(p.onSale),
+          status: String(p.status || 'active'),
+          data: p,
+          updated_at: new Date().toISOString()
+        };
+        try {
+          const res = await fetch(`${cfg.url}/rest/v1/velve_products?on_conflict=id`, {
+            method: 'POST',
+            headers: this._supabaseHeaders({ 'Prefer': 'resolution=merge-duplicates,return=minimal' }),
+            body: JSON.stringify([row])
+          });
+          if (!res.ok) {
+            allOk = false;
+            const errTxt = await res.text().catch(() => '');
+            this._lastCloudError = `HTTP ${res.status} (${errTxt.slice(0, 120)})`;
+            console.warn('Supabase product push failed:', p.id, this._lastCloudError);
+          }
+        } catch (e) {
+          allOk = false;
+          this._lastCloudError = e.message || 'Error de red';
+          console.warn('Supabase product push error:', p.id, e);
+        }
       }
+      return allOk;
     },
 
     _deleteProductFromCloud: async function (productId) {
@@ -1298,14 +1351,16 @@
 
     pushAllToCloud: async function () {
       if (!this.isSupabaseConfigured()) return { ok: false, message: 'Supabase no está configurado.' };
+      this._lastCloudError = '';
+      const prods = this.getProducts();
       const cOk = await this._pushConfigToCloud(this.getConfig());
-      const pOk = await this._pushProductsToCloud(this.getProducts());
+      const pOk = await this._pushProductsToCloud(prods);
       const oOk = await this._pushOrdersToCloud(this.getOrders());
       return {
         ok: cOk && pOk,
         message: (cOk && pOk)
-          ? 'Catálogo, configuración y pedidos sincronizados en Supabase correctamente.'
-          : 'No se pudieron subir todos los datos. Asegúrate de haber ejecutado el Script SQL en Supabase.'
+          ? `${prods.length} prenda(s), configuración y pedidos sincronizados en Supabase.`
+          : `Error al subir a la nube${this._lastCloudError ? ': ' + this._lastCloudError : '. Verifica tu conexión y el script SQL.'}`
       };
     },
 
@@ -1314,9 +1369,10 @@
       const cfg = this.getSupabaseConfig();
       let updatedAny = false;
       try {
-        // 1. Pull Config
+        // 1. Pull Config (cache: 'no-store' prevents iOS Safari from serving stale empty responses)
         const resCfg = await fetch(`${cfg.url}/rest/v1/velve_config?key=eq.store_config&select=data`, {
           method: 'GET',
+          cache: 'no-store',
           headers: this._supabaseHeaders()
         });
         if (resCfg.ok) {
@@ -1331,6 +1387,7 @@
         // 2. Pull Products (never overwrite non-empty local catalog with an empty cloud response)
         const resProd = await fetch(`${cfg.url}/rest/v1/velve_products?select=data,updated_at&order=created_at.desc`, {
           method: 'GET',
+          cache: 'no-store',
           headers: this._supabaseHeaders()
         });
         if (resProd.ok) {
@@ -1350,6 +1407,7 @@
         // 3. Pull Orders (never overwrite non-empty local orders with an empty cloud response)
         const resOrd = await fetch(`${cfg.url}/rest/v1/velve_orders?select=data,created_at&order=created_at.desc`, {
           method: 'GET',
+          cache: 'no-store',
           headers: this._supabaseHeaders()
         });
         if (resOrd.ok) {
@@ -1377,15 +1435,21 @@
     }
   };
 
-  // Seed data if not existing
-  if (!localStorage.getItem(STORAGE_KEYS.CONFIG)) {
-    window.VelveStore.saveConfig(DEFAULT_CONFIG, true);
-  }
-  if (!localStorage.getItem(STORAGE_KEYS.PRODUCTS)) {
-    window.VelveStore.saveProducts(DEFAULT_PRODUCTS, true);
-  }
-  if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) {
-    window.VelveStore.saveOrders(DEFAULT_ORDERS, true);
+  // Seed data safely (wrapped in try/catch for Safari strict Private Browsing)
+  try {
+    if (!localStorage.getItem(STORAGE_KEYS.CONFIG)) {
+      window.VelveStore.saveConfig(DEFAULT_CONFIG, true);
+    }
+    if (!localStorage.getItem(STORAGE_KEYS.PRODUCTS)) {
+      window.VelveStore.saveProducts(DEFAULT_PRODUCTS, true);
+    }
+    if (!localStorage.getItem(STORAGE_KEYS.ORDERS)) {
+      window.VelveStore.saveOrders(DEFAULT_ORDERS, true);
+    }
+  } catch (e) {
+    _memConfig = JSON.parse(JSON.stringify(DEFAULT_CONFIG));
+    _memProducts = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
+    _memOrders = JSON.parse(JSON.stringify(DEFAULT_ORDERS));
   }
 
   // Automatically sync from Supabase Cloud on startup if configured
