@@ -1228,7 +1228,7 @@
           }
         }
 
-        // 2. Pull Products
+        // 2. Pull Products (never overwrite non-empty local catalog with an empty cloud response)
         const resProd = await fetch(`${cfg.url}/rest/v1/velve_products?select=data,updated_at&order=created_at.desc`, {
           method: 'GET',
           headers: this._supabaseHeaders()
@@ -1237,12 +1237,17 @@
           const rowsProd = await resProd.json();
           if (Array.isArray(rowsProd)) {
             const cloudProducts = rowsProd.map(r => r.data).filter(Boolean);
-            this.saveProducts(cloudProducts, true);
-            updatedAny = true;
+            const localProducts = this.getProducts();
+            if (cloudProducts.length > 0) {
+              this.saveProducts(cloudProducts, true);
+              updatedAny = true;
+            } else if (localProducts.length === 0) {
+              this.saveProducts([], true);
+            }
           }
         }
 
-        // 3. Pull Orders
+        // 3. Pull Orders (never overwrite non-empty local orders with an empty cloud response)
         const resOrd = await fetch(`${cfg.url}/rest/v1/velve_orders?select=data,created_at&order=created_at.desc`, {
           method: 'GET',
           headers: this._supabaseHeaders()
@@ -1251,8 +1256,13 @@
           const rowsOrd = await resOrd.json();
           if (Array.isArray(rowsOrd)) {
             const cloudOrders = rowsOrd.map(r => r.data).filter(Boolean);
-            this.saveOrders(cloudOrders, true);
-            updatedAny = true;
+            const localOrders = this.getOrders();
+            if (cloudOrders.length > 0) {
+              this.saveOrders(cloudOrders, true);
+              updatedAny = true;
+            } else if (localOrders.length === 0) {
+              this.saveOrders([], true);
+            }
           }
         }
 

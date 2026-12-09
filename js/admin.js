@@ -196,6 +196,14 @@ document.addEventListener('DOMContentLoaded', () => {
   const cfgCat2Image = document.getElementById('cfgCat2Image');
   const cfgCat3Image = document.getElementById('cfgCat3Image');
   const cfgCat4Image = document.getElementById('cfgCat4Image');
+  const previewCat1Img = document.getElementById('previewCat1Img');
+  const previewCat2Img = document.getElementById('previewCat2Img');
+  const previewCat3Img = document.getElementById('previewCat3Img');
+  const previewCat4Img = document.getElementById('previewCat4Img');
+  const simCat1Img = document.getElementById('simCat1Img');
+  const simCat2Img = document.getElementById('simCat2Img');
+  const simCat3Img = document.getElementById('simCat3Img');
+  const simCat4Img = document.getElementById('simCat4Img');
 
   const cfgManifestoQuote = document.getElementById('cfgManifestoQuote');
 
@@ -264,10 +272,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (cfgPillar3Desc) cfgPillar3Desc.value = config.valueProp?.feature3Desc || '';
 
     // Categories
-    if (cfgCat1Image) cfgCat1Image.value = config.categories?.card1Image || 'assets/images/hero_model.jpg';
+    if (cfgCat1Image) cfgCat1Image.value = config.categories?.card1Image || 'assets/images/velve_capsule_trio.jpg';
     if (cfgCat2Image) cfgCat2Image.value = config.categories?.card2Image || 'assets/images/pilates_studio.jpg';
     if (cfgCat3Image) cfgCat3Image.value = config.categories?.card3Image || 'assets/images/blazer_transition.jpg';
     if (cfgCat4Image) cfgCat4Image.value = config.categories?.card4Image || 'assets/images/evening_noir.jpg';
+    if (previewCat1Img && cfgCat1Image) previewCat1Img.src = cfgCat1Image.value;
+    if (previewCat2Img && cfgCat2Image) previewCat2Img.src = cfgCat2Image.value;
+    if (previewCat3Img && cfgCat3Image) previewCat3Img.src = cfgCat3Image.value;
+    if (previewCat4Img && cfgCat4Image) previewCat4Img.src = cfgCat4Image.value;
 
     // Manifesto
     if (cfgManifestoQuote) cfgManifestoQuote.value = config.manifesto?.quote || '';
@@ -313,13 +325,23 @@ document.addEventListener('DOMContentLoaded', () => {
     if (simValueTitle && cfgValueTitle) simValueTitle.textContent = cfgValueTitle.value.replace('\n', ' ');
     if (simValueLead && cfgValueLead) simValueLead.textContent = cfgValueLead.value;
     if (simQuote && cfgManifestoQuote) simQuote.textContent = cfgManifestoQuote.value;
+
+    if (previewCat1Img && cfgCat1Image && cfgCat1Image.value) previewCat1Img.src = cfgCat1Image.value;
+    if (previewCat2Img && cfgCat2Image && cfgCat2Image.value) previewCat2Img.src = cfgCat2Image.value;
+    if (previewCat3Img && cfgCat3Image && cfgCat3Image.value) previewCat3Img.src = cfgCat3Image.value;
+    if (previewCat4Img && cfgCat4Image && cfgCat4Image.value) previewCat4Img.src = cfgCat4Image.value;
+    if (simCat1Img && cfgCat1Image && cfgCat1Image.value) simCat1Img.src = cfgCat1Image.value;
+    if (simCat2Img && cfgCat2Image && cfgCat2Image.value) simCat2Img.src = cfgCat2Image.value;
+    if (simCat3Img && cfgCat3Image && cfgCat3Image.value) simCat3Img.src = cfgCat3Image.value;
+    if (simCat4Img && cfgCat4Image && cfgCat4Image.value) simCat4Img.src = cfgCat4Image.value;
   }
 
   // Bind live updates
   const liveInputs = [
     cfgAnnouncementEnabled, cfgAnnouncementText, cfgAnnouncementSec,
     cfgHeroImage, cfgHeroBadge, cfgHeroTitle, cfgHeroSubtitle, cfgHeroCta1,
-    cfgValueImage, cfgValueTitle, cfgValueLead, cfgManifestoQuote
+    cfgValueImage, cfgValueTitle, cfgValueLead, cfgManifestoQuote,
+    cfgCat1Image, cfgCat2Image, cfgCat3Image, cfgCat4Image
   ];
   liveInputs.forEach(input => {
     if (input) {
@@ -908,6 +930,52 @@ document.addEventListener('DOMContentLoaded', () => {
 
   if (catalogSearchInput) catalogSearchInput.addEventListener('input', renderCatalogTable);
   if (catalogCategoryFilter) catalogCategoryFilter.addEventListener('change', renderCatalogTable);
+
+  // Export current catalog as full JSON backup (compatible with "Importar CSV / JSON")
+  const btnExportCatalogJson = document.getElementById('btnExportCatalogJson');
+  if (btnExportCatalogJson) {
+    btnExportCatalogJson.addEventListener('click', () => {
+      const products = window.VelveStore.getProducts();
+      if (!products || products.length === 0) {
+        showToast('No hay prendas en el catálogo actual para exportar.');
+        return;
+      }
+      const jsonStr = JSON.stringify(products, null, 2);
+      const blob = new Blob([jsonStr], { type: 'application/json;charset=utf-8;' });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement('a');
+      a.href = url;
+      a.download = `Velve_Catalogo_Respaldo_${new Date().toISOString().slice(0, 10)}.json`;
+      document.body.appendChild(a);
+      a.click();
+      document.body.removeChild(a);
+      setTimeout(() => URL.revokeObjectURL(url), 1000);
+      showToast(`Respaldo descargado con ${products.length} prenda(s) y todas sus fotos.`);
+    });
+  }
+
+  // Direct 1-click push from local catalog to Supabase Cloud
+  const btnPushCatalogCloud = document.getElementById('btnPushCatalogCloud');
+  if (btnPushCatalogCloud) {
+    btnPushCatalogCloud.addEventListener('click', async () => {
+      const products = window.VelveStore.getProducts();
+      if (!products || products.length === 0) {
+        showToast('No hay prendas locales para subir a la nube.');
+        return;
+      }
+      if (!window.VelveStore.isSupabaseConfigured()) {
+        showToast('Configura Supabase en Ajustes y nube antes de subir.');
+        return;
+      }
+      const labelSpan = btnPushCatalogCloud.querySelector('span');
+      btnPushCatalogCloud.disabled = true;
+      if (labelSpan) labelSpan.textContent = 'Subiendo...';
+      const res = await window.VelveStore.pushAllToCloud();
+      btnPushCatalogCloud.disabled = false;
+      if (labelSpan) labelSpan.textContent = 'Subir a la nube';
+      showToast(res.message);
+    });
+  }
 
   // -------------------------------------------------------------------------
   // 4. Estudio de Publicación Ágil (Paso a Paso con Variaciones, Tooltips y Vista Previa)
@@ -2779,7 +2847,7 @@ document.addEventListener('DOMContentLoaded', () => {
   if (closePhotoModal) closePhotoModal.addEventListener('click', closePhotoModalWindow);
   if (btnCancelPhotoModal) btnCancelPhotoModal.addEventListener('click', closePhotoModalWindow);
 
-  // Main & Secondary photo file uploaders (also used in Designer Mode)
+  // Main & Secondary photo file uploaders (also used in Designer Mode & Asymmetric Grid)
   document.querySelectorAll('.pm-file-input').forEach(input => {
     input.addEventListener('change', async (e) => {
       const file = e.target.files[0];
@@ -2789,16 +2857,22 @@ document.addEventListener('DOMContentLoaded', () => {
       const targetImgId = input.getAttribute('data-target-img');
       const urlInput = document.getElementById(targetUrlId);
       const imgEl = document.getElementById(targetImgId);
+      const btnSpan = input.closest('label')?.querySelector('span');
+      const prevLabel = btnSpan ? btnSpan.textContent : '';
+      if (btnSpan) btnSpan.textContent = 'Subiendo...';
 
       try {
         const compressed = await processImageFile(file);
         if (imgEl) imgEl.src = compressed;
         if (urlInput) urlInput.value = compressed;
         updateSimulator();
-        showToast('Foto cargada. Recuerda guardar los cambios.');
+        showToast('Imagen subida. Haz clic en "Guardar cambios" arriba para publicarla.');
       } catch (err) {
         console.error('Error procesando imagen:', err);
         alert('Error al procesar la imagen: ' + err.message);
+      } finally {
+        input.value = '';
+        if (btnSpan) btnSpan.textContent = prevLabel || 'Subir desde PC';
       }
     });
   });
