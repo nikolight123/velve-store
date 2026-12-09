@@ -344,28 +344,26 @@ document.addEventListener('DOMContentLoaded', () => {
 
     const swatchesHtml = displayColors.map((c, idx) => {
       const cImgs = getColImgs(c);
-      const cImg1 = cImgs[0] || product.imagePrimary;
-      const cImg2 = cImgs[1] || (idx === 0 ? (product.imageSecondary || cImg1) : cImg1);
       return `
       <span class="swatch-btn ${idx === 0 ? 'active' : ''}" 
             style="${c.style || ('background-color: ' + c.hex + ';')}" 
             title="${c.name}${cImgs.length > 1 ? ` (${cImgs.length} fotos)` : ''}"
-            data-color-name="${c.name}"
-            data-color-img="${cImg1}"
-            data-color-img-secondary="${cImg2}"></span>
+            data-color-idx="${idx}"
+            data-color-name="${c.name}"></span>
     `;
     }).join('') + (extraCount > 0 ? `<span class="swatch-more-tag" title="${colors.slice(7).map(c => c.name).join(', ')}">+${extraCount}</span>` : '');
 
     return `
-      <article class="product-card" data-product-id="${product.id}" data-selected-color="${firstColor.name}" data-selected-image="${firstPrimaryImg}">
+      <article class="product-card" data-product-id="${product.id}" data-selected-color="${firstColor.name}" data-selected-color-idx="0">
         <div class="product-media-wrap">
           ${badgeHtml}
-          <img class="product-img img-primary" src="${firstPrimaryImg}" alt="${product.name}" loading="lazy">
-          <img class="product-img img-secondary" src="${firstSecondaryImg}" alt="${product.name} estilo secundario" loading="lazy">
+          <img class="product-img img-primary" src="${firstPrimaryImg}" alt="${product.name}" loading="eager" decoding="async" onerror="if(!this.dataset.fb){this.dataset.fb='1';this.src='assets/images/velve_capsule_trio.jpg';}">
+          <img class="product-img img-secondary" src="${firstSecondaryImg}" alt="${product.name} estilo secundario" loading="lazy" decoding="async" onerror="this.style.display='none';">
           
           <div class="product-hover-actions">
-            <button class="quick-add-btn btn-quick-add" data-id="${product.id}">
-              Añadir Rápido +
+            <button class="quick-add-btn btn-quick-add" data-id="${product.id}" aria-label="Añadir ${product.name} a la bolsa">
+              <span class="quick-add-label-desktop">Añadir Rápido +</span>
+              <span class="quick-add-label-mobile" aria-hidden="true">+</span>
             </button>
             <button class="quick-add-btn btn-quick-view" data-id="${product.id}" style="background-color: rgba(255,255,255,0.92); font-size: 0.7rem;">
               Vista Rápida
@@ -556,10 +554,23 @@ document.addEventListener('DOMContentLoaded', () => {
     const colorIndicator = card.querySelector('.product-color-indicator');
     const swatches = card.querySelectorAll('.swatch-btn');
 
+    function getCardColorImages(prod, colorIdx) {
+      if (!prod) return { primary: 'assets/images/velve_capsule_trio.jpg', secondary: 'assets/images/velve_capsule_trio.jpg' };
+      const col = (prod.colors && prod.colors[colorIdx]) ? prod.colors[colorIdx] : (prod.colors && prod.colors[0]);
+      const imgs = (window.VelveStore && window.VelveStore.getColorImages)
+        ? window.VelveStore.getColorImages(col, prod.imagePrimary)
+        : [col?.image || prod.imagePrimary];
+      const p1 = imgs[0] || prod.imagePrimary || 'assets/images/velve_capsule_trio.jpg';
+      const p2 = imgs[1] || (colorIdx === 0 ? (prod.imageSecondary || p1) : p1);
+      return { primary: p1, secondary: p2 };
+    }
+
     function applyColor(swatch) {
+      const pId = card.getAttribute('data-product-id');
+      const prod = getProductsList().find(p => p.id === pId);
       const colorName = swatch.getAttribute('data-color-name');
-      const colorImg = swatch.getAttribute('data-color-img');
-      const colorImgSec = swatch.getAttribute('data-color-img-secondary') || colorImg;
+      const colorIdx = Number(swatch.getAttribute('data-color-idx') || 0);
+      const { primary: colorImg, secondary: colorImgSec } = getCardColorImages(prod, colorIdx);
       if (!colorImg) return;
 
       swatches.forEach(s => s.classList.remove('active'));
@@ -571,22 +582,31 @@ document.addEventListener('DOMContentLoaded', () => {
       }
 
       if (primaryImg && primaryImg.src !== colorImg) {
+        delete primaryImg.dataset.fb;
         primaryImg.classList.add('img-fade');
         primaryImg.src = colorImg;
-        if (secondaryImg) secondaryImg.src = colorImgSec;
+        if (secondaryImg) {
+          secondaryImg.style.display = '';
+          secondaryImg.src = colorImgSec;
+        }
         setTimeout(() => {
           primaryImg.classList.remove('img-fade');
         }, 180);
       } else if (secondaryImg && colorImgSec) {
+        secondaryImg.style.display = '';
         secondaryImg.src = colorImgSec;
       }
 
       card.dataset.selectedColor = colorName;
-      card.dataset.selectedImage = colorImg;
+      card.dataset.selectedColorIdx = String(colorIdx);
     }
 
     swatches.forEach(swatch => {
-      swatch.addEventListener('mouseenter', () => applyColor(swatch));
+      swatch.addEventListener('mouseenter', () => {
+        if (window.matchMedia && window.matchMedia('(hover: hover)').matches) {
+          applyColor(swatch);
+        }
+      });
       swatch.addEventListener('click', (e) => {
         e.stopPropagation();
         applyColor(swatch);
@@ -598,7 +618,8 @@ document.addEventListener('DOMContentLoaded', () => {
       const prod = getProductsList().find(p => p.id === pId);
       if (prod) {
         const selColor = card.dataset.selectedColor || null;
-        const selImg = card.dataset.selectedImage || null;
+        const selIdx = Number(card.dataset.selectedColorIdx || 0);
+        const { primary: selImg } = getCardColorImages(prod, selIdx);
         openQuickView(prod, selColor, selImg);
       }
     }
@@ -626,7 +647,8 @@ document.addEventListener('DOMContentLoaded', () => {
         const prod = getProductsList().find(p => p.id === pId);
         if (prod) {
           const selColor = card.dataset.selectedColor || (prod.colors && prod.colors[0]?.name);
-          const selImg = card.dataset.selectedImage || prod.imagePrimary;
+          const selIdx = Number(card.dataset.selectedColorIdx || 0);
+          const { primary: selImg } = getCardColorImages(prod, selIdx);
           const sizeInfo = (window.VelveStore && window.VelveStore.getProductSizesInfo)
             ? window.VelveStore.getProductSizesInfo(prod)
             : { defaultSize: 'Talla Única (S a L)' };
@@ -912,14 +934,14 @@ document.addEventListener('DOMContentLoaded', () => {
     if (qvColorNameEl) qvColorNameEl.textContent = selectedQvColor;
 
     if (qvSwatchesContainer) {
-      qvSwatchesContainer.innerHTML = colors.map(c => {
+      qvSwatchesContainer.innerHTML = colors.map((c, idx) => {
         const cImgs = getQvColorGallery(product, c.name);
         return `
         <span class="swatch-btn ${c.name === selectedQvColor ? 'active' : ''}" 
               style="${c.style || ('background-color: ' + c.hex + ';')}; width: 22px; height: 22px;" 
               title="${c.name}${cImgs.length > 1 ? ` (${cImgs.length} fotos)` : ''}"
-              data-color-name="${c.name}"
-              data-color-img="${cImgs[0] || c.image}"></span>
+              data-color-idx="${idx}"
+              data-color-name="${c.name}"></span>
       `;
       }).join('');
 
@@ -930,7 +952,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
           selectedQvColor = swatch.getAttribute('data-color-name');
           currentQvGallery = getQvColorGallery(product, selectedQvColor);
-          selectedQvImage = currentQvGallery[0] || swatch.getAttribute('data-color-img');
+          selectedQvImage = currentQvGallery[0] || product.imagePrimary;
 
           if (qvColorNameEl) qvColorNameEl.textContent = selectedQvColor;
           renderQvGalleryImage(0, true);

@@ -2019,6 +2019,26 @@ body {
     padding: 1.15rem 1rem;
   }
 
+  .onboarding-header {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 12px;
+  }
+
+  .catalog-onboarding-banner {
+    padding: 16px;
+  }
+
+  .image-selector-wrap {
+    grid-template-columns: 76px 1fr;
+    gap: 10px;
+  }
+
+  .image-preview-thumb {
+    width: 76px;
+    height: 76px;
+  }
+
   .pane-title {
     font-size: 1.45rem;
   }

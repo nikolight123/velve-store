@@ -20,6 +20,12 @@
     bucket: 'velve-media'
   };
 
+  // In-memory state fallback so mobile browsers hitting localStorage 5MB quota
+  // (e.g. iOS Safari or Private Browsing) NEVER drop cloud products or images.
+  let _memConfig = null;
+  let _memProducts = null;
+  let _memOrders = null;
+
   // Purge legacy supplier inventory from localStorage automatically
   try {
     ['velve_store_products_v1', 'velve_store_products_v2', 'velve_store_products_v3', 'velve_store_products_v4', 'velve_store_products_v5'].forEach(k => {
@@ -160,27 +166,31 @@
     },
 
     saveConfig: function (newConfig, skipCloud = false) {
+      _memConfig = JSON.parse(JSON.stringify(newConfig));
       try {
         localStorage.setItem(STORAGE_KEYS.CONFIG, JSON.stringify(newConfig));
-        window.dispatchEvent(new CustomEvent('velve:config-updated', { detail: newConfig }));
-        if (!skipCloud && typeof this._pushConfigToCloud === 'function') {
-          this._pushConfigToCloud(newConfig);
-        }
-        return true;
       } catch (e) {
-        console.error('Error saving Velve config:', e);
-        return false;
+        console.warn('localStorage quota hit for config, using in-memory state:', e);
       }
+      window.dispatchEvent(new CustomEvent('velve:config-updated', { detail: newConfig }));
+      if (!skipCloud && typeof this._pushConfigToCloud === 'function') {
+        this._pushConfigToCloud(newConfig);
+      }
+      return true;
     },
 
     // Products Methods
     getProducts: function () {
+      if (Array.isArray(_memProducts)) {
+        return JSON.parse(JSON.stringify(_memProducts));
+      }
       try {
         const stored = localStorage.getItem(STORAGE_KEYS.PRODUCTS);
         if (stored) {
           const parsed = JSON.parse(stored);
           if (Array.isArray(parsed)) {
-            return parsed;
+            _memProducts = parsed;
+            return JSON.parse(JSON.stringify(parsed));
           }
         }
       } catch (e) {
@@ -189,21 +199,22 @@
       try {
         localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(DEFAULT_PRODUCTS));
       } catch (e) {}
+      _memProducts = JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
       return JSON.parse(JSON.stringify(DEFAULT_PRODUCTS));
     },
 
     saveProducts: function (products, skipCloud = false) {
+      _memProducts = Array.isArray(products) ? JSON.parse(JSON.stringify(products)) : [];
       try {
-        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(products));
-        window.dispatchEvent(new CustomEvent('velve:products-updated', { detail: products }));
-        if (!skipCloud && typeof this._pushProductsToCloud === 'function') {
-          this._pushProductsToCloud(products);
-        }
-        return true;
+        localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(_memProducts));
       } catch (e) {
-        console.error('Error saving Velve products:', e);
-        return false;
+        console.warn('localStorage quota hit for products, serving from memory:', e);
       }
+      window.dispatchEvent(new CustomEvent('velve:products-updated', { detail: _memProducts }));
+      if (!skipCloud && typeof this._pushProductsToCloud === 'function') {
+        this._pushProductsToCloud(_memProducts);
+      }
+      return true;
     },
 
     clearAllProducts: function () {
@@ -901,16 +912,16 @@
     },
 
     // -------------------------------------------------------------------------
-    // 5. Automatic Image Optimizer (WebP / Canvas Compression) + Cloud Upload
+    // 5. Automatic Image Optimizer (Mobile-Safe JPEG Compression) + Cloud Upload
     // -------------------------------------------------------------------------
     optimizeImageFile: function (file, options = {}) {
-      const maxWidth = options.maxWidth || 1200;
-      const maxHeight = options.maxHeight || 1500;
+      const maxWidth = options.maxWidth || 1080;
+      const maxHeight = options.maxHeight || 1440;
       const quality = options.quality || 0.82;
       const self = this;
 
       return new Promise((resolve, reject) => {
-        if (!file || !file.type || !file.type.startsWith('image/')) {
+        if (!file || (file.type && !file.type.startsWith('image/'))) {
           reject(new Error('El archivo seleccionado no es una imagen válida.'));
           return;
         }
@@ -921,42 +932,52 @@
         reader.onload = (ev) => {
           const rawDataUrl = ev.target.result;
           const img = new Image();
-          img.onerror = () => resolve({ url: rawDataUrl, originalKb, optimizedKb: originalKb, cloudUploaded: false });
+          img.onerror = async () => {
+            // Direct fallback upload for formats canvas cannot decode (e.g. certain mobile photos)
+            if (self.isSupabaseConfigured()) {
+              const directExt = (file.name && file.name.includes('.')) ? file.name.split('.').pop().toLowerCase() : 'jpg';
+              const directUrl = await self.uploadBlobToSupabase(file, file.name, directExt, file.type || 'image/jpeg');
+              if (directUrl) {
+                resolve({ url: directUrl, originalKb, optimizedKb: originalKb, cloudUploaded: true });
+                return;
+              }
+            }
+            resolve({ url: rawDataUrl, originalKb, optimizedKb: originalKb, cloudUploaded: false });
+          };
           img.onload = () => {
             try {
-              let targetW = img.width;
-              let targetH = img.height;
+              let targetW = img.naturalWidth || img.width;
+              let targetH = img.naturalHeight || img.height;
               if (targetW > maxWidth || targetH > maxHeight) {
                 const ratio = Math.min(maxWidth / targetW, maxHeight / targetH);
-                targetW = Math.round(targetW * ratio);
-                targetH = Math.round(targetH * ratio);
+                targetW = Math.max(1, Math.round(targetW * ratio));
+                targetH = Math.max(1, Math.round(targetH * ratio));
               }
 
               const canvas = document.createElement('canvas');
               canvas.width = targetW;
               canvas.height = targetH;
               const ctx = canvas.getContext('2d');
+              // Paint Alabaster Silk backdrop so PNG transparency converts cleanly to JPEG
+              ctx.fillStyle = '#FAF8F5';
+              ctx.fillRect(0, 0, targetW, targetH);
               ctx.drawImage(img, 0, 0, targetW, targetH);
 
-              let compressedDataUrl = canvas.toDataURL('image/webp', quality);
-              let mimeType = 'image/webp';
-              let ext = 'webp';
-              if (!compressedDataUrl || !compressedDataUrl.startsWith('data:image/webp')) {
-                compressedDataUrl = canvas.toDataURL('image/jpeg', quality);
-                mimeType = 'image/jpeg';
-                ext = 'jpg';
-              }
-
+              // Universal mobile-safe JPEG (100% compatible with iOS Safari, Android, Instagram & WhatsApp WebViews)
+              const mimeType = 'image/jpeg';
+              const ext = 'jpg';
+              const compressedDataUrl = canvas.toDataURL(mimeType, quality);
               const optimizedKb = Math.max(1, Math.round((compressedDataUrl.length * 3) / 4 / 1024));
 
-              // If Supabase is configured, try uploading to Storage bucket 'velve-media'
+              // If Supabase is configured, upload directly to Storage bucket 'velve-media'
               if (self.isSupabaseConfigured()) {
                 canvas.toBlob(async (blob) => {
-                  if (!blob) {
+                  const uploadPayload = blob || self._dataUrlToBlob(compressedDataUrl);
+                  if (!uploadPayload) {
                     resolve({ url: compressedDataUrl, originalKb, optimizedKb, cloudUploaded: false });
                     return;
                   }
-                  const uploadedUrl = await self.uploadBlobToSupabase(blob, file.name, ext, mimeType);
+                  const uploadedUrl = await self.uploadBlobToSupabase(uploadPayload, file.name, ext, mimeType);
                   if (uploadedUrl) {
                     resolve({ url: uploadedUrl, originalKb, optimizedKb, cloudUploaded: true });
                   } else {
@@ -974,6 +995,22 @@
         };
         reader.readAsDataURL(file);
       });
+    },
+
+    _dataUrlToBlob: function (dataUrl) {
+      try {
+        if (!dataUrl || typeof dataUrl !== 'string' || !dataUrl.startsWith('data:')) return null;
+        const parts = dataUrl.split(',');
+        const mimeMatch = parts[0].match(/:(.*?);/);
+        const mime = mimeMatch ? mimeMatch[1] : 'image/jpeg';
+        const bstr = atob(parts[1]);
+        let n = bstr.length;
+        const u8 = new Uint8Array(n);
+        while (n--) u8[n] = bstr.charCodeAt(n);
+        return new Blob([u8], { type: mime });
+      } catch (e) {
+        return null;
+      }
     },
 
     // -------------------------------------------------------------------------
@@ -1034,16 +1071,19 @@
       }, extra);
     },
 
-    uploadBlobToSupabase: async function (blob, originalName = 'prenda', ext = 'webp', mimeType = 'image/webp') {
-      if (!this.isSupabaseConfigured()) return null;
+    uploadBlobToSupabase: async function (blob, originalName = 'prenda', ext = 'jpg', mimeType = 'image/jpeg') {
+      if (!this.isSupabaseConfigured() || !blob) return null;
       const cfg = this.getSupabaseConfig();
       const safeBase = String(originalName || 'prenda')
         .replace(/\.[^/.]+$/, '')
+        .normalize('NFD').replace(/[\u0300-\u036f]/g, '')
         .toLowerCase()
         .replace(/[^a-z0-9-_]/g, '-')
         .replace(/-+/g, '-')
-        .substring(0, 40) || 'velve';
-      const objectPath = `products/${Date.now()}-${Math.floor(100 + Math.random() * 900)}-${safeBase}.${ext}`;
+        .replace(/^-|-$/g, '')
+        .substring(0, 36) || 'velve';
+      const cleanExt = String(ext || 'jpg').toLowerCase().replace(/[^a-z0-9]/g, '') || 'jpg';
+      const objectPath = `products/${Date.now()}-${Math.floor(100 + Math.random() * 900)}-${safeBase}.${cleanExt}`;
       const uploadEndpoint = `${cfg.url}/storage/v1/object/${cfg.bucket}/${objectPath}`;
 
       try {
@@ -1052,7 +1092,8 @@
           headers: {
             'apikey': cfg.anonKey,
             'Authorization': 'Bearer ' + cfg.anonKey,
-            'Content-Type': mimeType,
+            'Content-Type': mimeType || blob.type || 'image/jpeg',
+            'cache-control': '31536000',
             'x-upsert': 'true'
           },
           body: blob
@@ -1060,10 +1101,68 @@
         if (res.ok) {
           return `${cfg.url}/storage/v1/object/public/${cfg.bucket}/${objectPath}`;
         }
+        console.warn('Supabase Storage upload status:', res.status);
       } catch (e) {
-        console.warn('Supabase Storage upload fallback to local WebP:', e);
+        console.warn('Supabase Storage upload error:', e);
       }
       return null;
+    },
+
+    // Automatically converts any inline data:image/... Base64 strings into fast Supabase Storage URLs
+    _migrateDataUrlToCloud: async function (imgStr, nameHint = 'velve') {
+      if (!imgStr || typeof imgStr !== 'string' || !imgStr.startsWith('data:image/')) {
+        return imgStr;
+      }
+      const blob = this._dataUrlToBlob(imgStr);
+      if (!blob) return imgStr;
+      const mime = blob.type || 'image/jpeg';
+      const ext = mime.includes('png') ? 'png' : (mime.includes('webp') ? 'webp' : 'jpg');
+      const cloudUrl = await this.uploadBlobToSupabase(blob, nameHint, ext, mime);
+      return cloudUrl || imgStr;
+    },
+
+    _ensureCloudMediaInProducts: async function (productsArray) {
+      if (!this.isSupabaseConfigured() || !Array.isArray(productsArray)) return productsArray;
+      const migratedList = [];
+      let changedAny = false;
+      for (let i = 0; i < productsArray.length; i++) {
+        const p = JSON.parse(JSON.stringify(productsArray[i]));
+        const urlMap = new Map();
+        const migrateCached = async (u, hint) => {
+          if (!u || typeof u !== 'string' || !u.startsWith('data:image/')) return u;
+          if (urlMap.has(u)) return urlMap.get(u);
+          const next = await this._migrateDataUrlToCloud(u, hint);
+          urlMap.set(u, next);
+          if (next !== u) changedAny = true;
+          return next;
+        };
+
+        p.imagePrimary = await migrateCached(p.imagePrimary, p.id || 'primary');
+        p.imageSecondary = await migrateCached(p.imageSecondary, (p.id || 'sec') + '-sec');
+        if (Array.isArray(p.colors)) {
+          for (let c = 0; c < p.colors.length; c++) {
+            const col = p.colors[c];
+            col.image = await migrateCached(col.image, `${p.id || 'col'}-${col.name || c}`);
+            if (Array.isArray(col.images)) {
+              const nextImgs = [];
+              for (let k = 0; k < col.images.length; k++) {
+                nextImgs.push(await migrateCached(col.images[k], `${p.id || 'col'}-${col.name || c}-${k}`));
+              }
+              col.images = nextImgs;
+              if (nextImgs[0]) col.image = nextImgs[0];
+            }
+          }
+        }
+        migratedList.push(p);
+      }
+      if (changedAny && Array.isArray(_memProducts)) {
+        const byId = new Map(migratedList.map(x => [x.id, x]));
+        _memProducts = _memProducts.map(x => byId.get(x.id) || x);
+        try {
+          localStorage.setItem(STORAGE_KEYS.PRODUCTS, JSON.stringify(_memProducts));
+        } catch (e) {}
+      }
+      return migratedList;
     },
 
     testSupabaseConnection: async function () {
@@ -1121,7 +1220,8 @@
       if (!this.isSupabaseConfigured() || !Array.isArray(productsArray)) return false;
       const cfg = this.getSupabaseConfig();
       if (productsArray.length === 0) return true;
-      const rows = productsArray.map(p => ({
+      const preparedProducts = await this._ensureCloudMediaInProducts(productsArray);
+      const rows = preparedProducts.map(p => ({
         id: String(p.id),
         name: String(p.name || 'Prenda Velve'),
         category: String(p.category || 'Bodies'),
